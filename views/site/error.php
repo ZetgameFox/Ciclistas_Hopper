@@ -1,33 +1,36 @@
 <?php
 
-declare(strict_types=1);
-
 /** @var yii\web\View $this */
 /** @var string $name */
 /** @var string $message */
 /** @var Exception $exception */
 
 use yii\helpers\Html;
-use yii\web\HttpException;
 
-$this->title = $name;
-$statusCode = $exception instanceof HttpException ? $exception->statusCode : 500;
+$codigo = $exception instanceof \yii\web\HttpException ? $exception->statusCode : 500;
+$titulos = [
+    403 => 'No tienes permiso para ver esta página',
+    404 => 'Esta página no existe',
+    500 => 'Algo ha fallado',
+];
+$this->title = $titulos[$codigo] ?? 'Algo ha fallado';
 ?>
-<div class="site-error d-flex align-items-center justify-content-center text-center">
-    <div class="site-error-content mx-auto">
-        <h1 class="display-1 fw-bold text-body-secondary mb-0"><?= Html::encode($statusCode) ?></h1>
-
-        <h2 class="display-6 fw-semibold mb-3"><?= Html::encode($message) ?></h2>
-
-        <p class="text-body-secondary mb-4">
-            The above error occurred while the Web server was processing your request.
-            Please contact us if you think this is a server error. Thank you.
-        </p>
-
-        <?= Html::a(
-            'Go to Homepage',
-            Yii::$app->homeUrl,
-            ['class' => 'btn btn-outline-primary btn-lg'],
-        ) ?>
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card text-center">
+            <div class="card-body py-5">
+                <p class="text-uppercase small text-secondary mb-1">Error <?= $codigo ?></p>
+                <h1 class="h3"><?= Html::encode($this->title) ?></h1>
+                <?php if ($codigo !== 500 && $message !== ''): ?>
+                    <p class="text-secondary"><?= nl2br(Html::encode($message)) ?></p>
+                <?php else: ?>
+                    <p class="text-secondary">Puede que el enlace esté mal o que la página se haya movido.</p>
+                <?php endif ?>
+                <div class="d-flex justify-content-center gap-2 mt-3">
+                    <?= Html::a('Ir al inicio', ['/site/index'], ['class' => 'btn btn-dark']) ?>
+                    <?= Html::a('Volver atrás', 'javascript:history.back()', ['class' => 'btn btn-outline-secondary']) ?>
+                </div>
+            </div>
+        </div>
     </div>
 </div>

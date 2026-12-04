@@ -1,25 +1,18 @@
 <?php
 
-/**
- * @link https://www.yiiframework.com/
- * @copyright Copyright (c) 2008 Yii Software LLC
- * @license https://www.yiiframework.com/license/
- */
-
-declare(strict_types=1);
-
 namespace app\assets;
 
 use yii\bootstrap5\BootstrapAsset;
+use yii\bootstrap5\BootstrapPluginAsset;
 use yii\web\AssetBundle;
-use yii\web\View;
 use yii\web\YiiAsset;
 
 /**
- * Main application asset bundle.
+ * Archivos CSS y JS que carga el layout en todas las páginas.
  *
- * @author Qiang Xue <qiang.xue@gmail.com>
- * @since 2.0
+ * Se ha quitado js/color-mode.js de la plantilla: activaba el modo oscuro
+ * de Bootstrap si el sistema estaba en oscuro y rompía nuestra paleta.
+ * Las fuentes (Inter y Space Grotesk) están en web/fonts y se cargan desde site.css.
  */
 class AppAsset extends AssetBundle
 {
@@ -28,14 +21,10 @@ class AppAsset extends AssetBundle
     public $css = [
         'css/site.css',
     ];
-    public $js = [
-        'js/color-mode.js',
-    ];
-    public $jsOptions = [
-        'position' => View::POS_HEAD,
-    ];
+    public $js = [];
     public $depends = [
         YiiAsset::class,
         BootstrapAsset::class,
+        BootstrapPluginAsset::class,   // JS de Bootstrap: menú plegable en móvil, avisos que se cierran
     ];
 }

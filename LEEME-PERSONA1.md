@@ -1,0 +1,109 @@
+# Persona 1 · Base de la aplicación (rama `feature/base-admin`)
+
+Archivos de la base de la aplicación: configuración, modelos, administrador sin tabla,
+layout, selector de equipo, portada, login, módulo de gestión y CRUD de `lleva`.
+
+**Todavía sin identidad visual:** se usa el aspecto por defecto de Bootstrap 5 y el nombre provisional
+«Proyecto Ciclistas». Cuando el equipo decida nombre, logo, colores y fuentes, ver el apartado
+«Cuando tengamos la identidad visual» al final.
+
+## Qué hay en cada archivo
+
+| Archivo | Para qué sirve |
+|---|---|
+| `config/db.php` | Conexión a la base `ciclistas` de Wamp |
+| `config/web.php` | URL limpias, español, usuario = `Administrador`, módulo `admin`, paginación con Bootstrap |
+| `config/params.php` | Nombre de la app, usuario y **hash** de la contraseña del admin, equipos y dorsales excluidos (PDM y 1000) |
+| `models/Ciclista.php`, `Equipo.php`, `Etapa.php`, `Puerto.php`, `Maillot.php`, `Lleva.php` | Modelos de las 6 tablas con reglas y relaciones |
+| `models/Administrador.php` | El administrador sin tabla (implementa `IdentityInterface`) |
+| `models/LoginForm.php` | Formulario de acceso |
+| `models/SeleccionEquipoForm.php` | Valida el equipo elegido antes de guardarlo en sesión |
+| `assets/AppAsset.php` | CSS y JS que carga el layout (sin el `color-mode.js` de la plantilla) |
+| `web/css/site.css` | Estilos propios: de momento casi vacío, preparado para la identidad visual |
+| `web/.htaccess` | Necesario para las URL limpias |
+| `views/layouts/main.php` | Plantilla común: barra de navegación con menús desplegables, selector de equipo, acceso admin, avisos, migas y pie |
+| `widgets/SelectorEquipo.php` + `widgets/views/selector.php` | Desplegable de equipos (la consulta va en la clase, la vista solo pinta) |
+| `controllers/SiteController.php` | Portada, `actionSeleccionar`, login, logout y error |
+| `views/site/index.php`, `login.php`, `error.php` | Portada, acceso del admin y página de error propia |
+| `modules/admin/Module.php` | Módulo de gestión; su `AccessControl` solo deja entrar al admin |
+| `modules/admin/controllers/DefaultController.php` + `views/default/index.php` | Portada de la gestión (`/admin`) |
+| `modules/admin/controllers/LlevaController.php` + `models/LlevaSearch.php` + `views/lleva/` | CRUD de maillots por etapa (clave compuesta) |
+
+## Cómo meterlo en el proyecto
+
+1. Abre Git Bash en la carpeta del proyecto y crea tu rama:
+   ```bash
+   git checkout main
+   git pull
+   git checkout -b feature/base-admin
+   ```
+2. **Borra estos archivos de la plantilla** (si no, quedan «restos de la plantilla original», que el enunciado penaliza):
+   - `models/User.php`, `models/ContactForm.php`
+   - `views/site/about.php`, `views/site/contact.php`
+   - `views/layouts/_head.php`, `views/layouts/_header.php`, `views/layouts/_footer.php` (si existen)
+   - `web/js/color-mode.js` y las imágenes `web/images/yii*.svg`
+   - Las pruebas de la plantilla que usan esos archivos: `tests/unit/models/` y `tests/functional/`
+3. Copia el contenido del zip encima del proyecto (respetando las carpetas). Si pregunta, **reemplaza**.
+4. Revisa `config/db.php`: nombre de la base, usuario y contraseña de tu MySQL.
+5. Activa las URL limpias en Wamp: clic izquierdo en el icono verde → **Apache** → **Módulos de Apache** →
+   marca **rewrite_module** (Wamp se reinicia solo).
+6. Abre `http://localhost/<carpeta-del-proyecto>/web/` y prueba:
+   - La portada muestra 21 equipos, 100 ciclistas, 21 etapas, 3.520 km y 14 puertos.
+   - Elegir un equipo en el menú: sale el aviso verde y su resumen en la portada.
+   - `Acceso admin` → usuario **admin**, contraseña **Hopper2026** → aparece el menú desplegable «Gestión».
+   - Gestión → Maillots por etapa: listar, filtrar, asignar, editar y borrar.
+   - Una URL inventada muestra la página de error propia.
+7. Sube la rama y abre el *pull request* a `main`:
+   ```bash
+   git add -A
+   git commit -m "Base de la aplicación: configuración, modelos, layout, login y CRUD de lleva"
+   git push -u origin feature/base-admin
+   ```
+
+Los enlaces del menú a las pantallas de los demás (Mi equipo, Ranking...) darán «Esta página no existe»
+hasta que cada uno suba su parte. Es normal.
+
+**Contraseña del administrador:** cámbiala antes de entregar. Genera el hash nuevo con
+`php -r "echo password_hash('NuevaClave', PASSWORD_DEFAULT);"` y pégalo en `adminHash` de `config/params.php`.
+
+## Lo que tiene que saber el resto del equipo
+
+- **Nombres de las relaciones** (no son los que pone Gii por defecto, para que se lean mejor):
+  - `Ciclista`: `equipo`, `etapas` (ganadas), `puertos` (ganados), `llevas`
+  - `Equipo`: `ciclistas`
+  - `Etapa`: `ciclista` (el ganador), `puertos`, `llevas`
+  - `Puerto`: `etapa`, `ciclista` (el ganador)
+  - `Maillot`: `llevas` · `Lleva`: `ciclista`, `etapa`, `maillot`
+- **La columna `código` lleva tilde.** Las reglas `unique` y `exist` de Gii y `joinWith('maillot')` fallan con ella.
+  Para hacer JOIN con maillot: `->innerJoin('maillot m', 'm.código = l.código')`. `with('maillot')` sí funciona.
+  En DAO se puede escribir `código` tal cual en el SQL.
+- **Los modelos no se tocan.** Si alguien necesita un cambio, que lo pida a la persona 1.
+- **Equipo elegido por el director:** `Yii::$app->session->get('equipo')` (null si no ha elegido).
+- **Excluir datos de prueba:** `Yii::$app->params['dorsalesExcluidos']` (1000) y `Yii::$app->params['equiposExcluidos']` (PDM).
+- **Rutas que espera el menú:** `equipo/panel`, `equipo/ranking`, `comparador/index`, `maillot/index`,
+  `ciclista/index`, `ciclista/fichaje`, `ciclista/view`, `etapa/index`, `etapa/view`, `puerto/index`,
+  y en gestión `admin/ciclista`, `admin/equipo`, `admin/etapa`, `admin/puerto`.
+- **CRUD con Gii dentro del módulo:** *Controller Class* `app\modules\admin\controllers\EquipoController`
+  y *View Path* `@app/modules/admin/views/equipo`. El acceso ya está protegido por el módulo.
+- **Vistas con clases de Bootstrap** (`card`, `row`, `col`, `table table-striped table-hover`, `btn btn-dark`...).
+  Así, cuando cambiemos la identidad en `site.css`, todas las pantallas cambian a la vez.
+  Para «sin resultados» hay una clase propia: `vacio`.
+
+## Cuando tengamos la identidad visual
+
+Solo hay que tocar estos archivos:
+
+| Qué | Dónde |
+|---|---|
+| Nombre | `config/params.php` → `appNombre` (y `name` en `config/web.php`) |
+| Logo | Guardarlo en `web/img/logo.svg` y ponerlo en `brandLabel` de `views/layouts/main.php` |
+| Favicon | `web/favicon.svg` (o `.ico`) y una línea `registerLinkTag` en el layout |
+| Colores | Variables de `:root` en `web/css/site.css` |
+| Fuentes | Descargarlas en `web/fonts/` y declararlas con `@font-face` en `site.css` (nada enlazado a internet) |
+| Iconos | `web/img/iconos/` |
+| Composición del menú | `views/layouts/main.php` (por ejemplo, pasar de barra superior a menú lateral) |
+
+## Lo que queda de tu parte
+
+- Identidad visual: decidirla en equipo y aplicarla en los archivos de arriba.
+- Documentación: portada, índice, 1.1 (finalidad), 1.2 (público), 1.4 (identidad visual) y montar el PDF final.

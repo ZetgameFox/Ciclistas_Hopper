@@ -1,155 +1,128 @@
 <?php
 
-declare(strict_types=1);
-
 namespace app\controllers;
 
-use Yii;
-use app\models\ContactForm;
+use app\models\Ciclista;
+use app\models\Equipo;
+use app\models\Etapa;
 use app\models\LoginForm;
-use yii\captcha\CaptchaAction;
+use app\models\Puerto;
+use app\models\SeleccionEquipoForm;
+use Yii;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
-use yii\base\Security;
-use yii\mail\MailerInterface;
 use yii\web\Controller;
 use yii\web\ErrorAction;
-use yii\web\Response;
 
+/**
+ * Portada, selector de equipo, acceso del administrador y página de error.
+ */
 class SiteController extends Controller
 {
-    public function __construct(
-        $id,
-        $module,
-        private readonly MailerInterface $mailer,
-        private readonly Security $security,
-        $config = [],
-    ) {
-        parent::__construct($id, $module, $config);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function behaviors(): array
+    public function behaviors()
     {
         return [
             'access' => [
                 'class' => AccessControl::class,
                 'only' => ['logout'],
                 'rules' => [
-                    [
-                        'actions' => ['logout'],
-                        'allow' => true,
-                        'roles' => ['@'],
-                    ],
+                    ['actions' => ['logout'], 'allow' => true, 'roles' => ['@']], // solo identificados
                 ],
             ],
             'verbs' => [
                 'class' => VerbFilter::class,
                 'actions' => [
                     'logout' => ['post'],
+                    'seleccionar' => ['post'],
                 ],
             ],
         ];
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function actions(): array
+    public function actions()
     {
         return [
-            'error' => [
-                'class' => ErrorAction::class,
-            ],
-            'captcha' => [
-                'class' => CaptchaAction::class,
-                'fixedVerifyCode' => YII_ENV_TEST ? 'testme' : null,
-                'transparent' => true,
-            ],
+            'error' => ['class' => ErrorAction::class],
         ];
     }
 
     /**
-     * Displays homepage.
-     *
-     * @return string
+     * Portada: indicadores generales y, si el director ya eligió equipo, un resumen de ese equipo.
+     * Consultas con Active Record (count y sum). El ciclista de prueba y PDM no cuentan.
      */
-    public function actionIndex(): string
+    public function actionIndex()
     {
-        return $this->render('index');
+        $params = Yii::$app->params;
+
+        $indicadores = [
+            'equipos' => Equipo::find()->where(['not in', 'nomequipo', $params['equiposExcluidos']])->count(),
+            'ciclistas' => Ciclista::find()->where(['not in', 'dorsal', $params['dorsalesExcluidos']])->count(),
+            'etapas' => Etapa::find()->count(),
+            'kms' => (int) Etapa::find()->sum('kms'),
+            'puertos' => Puerto::find()->count(),
+        ];
+
+        $miEquipo = null;
+        $nombreEquipo = Yii::$app->session->get('equipo');
+        if ($nombreEquipo !== null) {
+            $equipo = Equipo::findOne($nombreEquipo);
+            if ($equipo !== null) {
+                $miEquipo = [
+                    'nombre' => $equipo->nomequipo,
+                    'director' => $equipo->director,
+                    'ciclistas' => $equipo->getCiclistas()->where(['not in', 'dorsal', $params['dorsalesExcluidos']])->count(),
+                    // Etapas ganadas por ciclistas del equipo: JOIN etapa-ciclista con la relación "ciclista"
+                    'etapas' => Etapa::find()->joinWith('ciclista c', false)->where(['c.nomequipo' => $equipo->nomequipo])->count(),
+                ];
+            }
+        }
+
+        return $this->render('index', [
+            'indicadores' => $indicadores,
+            'miEquipo' => $miEquipo,
+        ]);
     }
 
     /**
-     * Login action.
-     *
-     * @return Response|string
+     * Recibe el equipo del selector del layout, lo valida y lo guarda en sesión.
      */
-    public function actionLogin(): Response|string
+    public function actionSeleccionar()
+    {
+        $form = new SeleccionEquipoForm();
+        $form->equipo = Yii::$app->request->post('equipo');
+
+        if ($form->validate()) {
+            Yii::$app->session->set('equipo', $form->equipo);
+            Yii::$app->session->setFlash('success', 'Ahora ves los datos de ' . $form->equipo . '.');
+        } else {
+            Yii::$app->session->setFlash('error', $form->getFirstError('equipo'));
+        }
+
+        return $this->redirect(Yii::$app->request->referrer ?: ['site/index']);
+    }
+
+    /** Acceso del administrador. */
+    public function actionLogin()
     {
         if (!Yii::$app->user->isGuest) {
             return $this->goHome();
         }
 
-        $model = new LoginForm($this->security);
-
-        if ($model->load($this->request->post()) && $model->login()) {
+        $model = new LoginForm();
+        if ($model->load(Yii::$app->request->post()) && $model->login()) {
+            Yii::$app->session->setFlash('success', 'Has entrado como administrador.');
             return $this->goBack();
         }
 
         $model->password = '';
-
         return $this->render('login', ['model' => $model]);
     }
 
-    /**
-     * Logout action.
-     *
-     * @return Response
-     */
-    public function actionLogout(): Response
+    /** Cerrar la sesión del administrador. */
+    public function actionLogout()
     {
-        Yii::$app->user->logout();
-
+        Yii::$app->user->logout(false); // false: conserva el equipo elegido en la sesión
+        Yii::$app->session->setFlash('info', 'Has salido de la zona de gestión.');
         return $this->goHome();
-    }
-
-    /**
-     * Displays contact page.
-     *
-     * @return Response|string
-     */
-    public function actionContact(): Response|string
-    {
-        $model = new ContactForm();
-
-        $contact = $model->load($this->request->post()) && $model->contact(
-            $this->mailer,
-            Yii::$app->params['adminEmail'],
-            Yii::$app->params['senderEmail'],
-            Yii::$app->params['senderName'],
-        );
-
-        if ($contact) {
-            Yii::$app->session->setFlash(
-                'success',
-                'Thank you for contacting us. We will respond to you as soon as possible.',
-            );
-
-            return $this->refresh();
-        }
-
-        return $this->render('contact', ['model' => $model]);
-    }
-
-    /**
-     * Displays about page.
-     *
-     * @return string
-     */
-    public function actionAbout(): string
-    {
-        return $this->render('about');
     }
 }

@@ -4,39 +4,50 @@ $params = require __DIR__ . '/params.php';
 $db = require __DIR__ . '/db.php';
 
 $config = [
-    'id' => 'basic',
+    'id' => 'proyecto-ciclistas',
+    'name' => 'Proyecto Ciclistas',
+    'language' => 'es-ES',
+    'sourceLanguage' => 'es-ES',
+    'timeZone' => 'Europe/Madrid',
     'basePath' => dirname(__DIR__),
     'bootstrap' => ['log'],
-    'container' => [
-        'singletons' => [
-            \yii\mail\MailerInterface::class => [
-                'class' => \yii\symfonymailer\Mailer::class,
-                // send all mails to a file by default.
-                'useFileTransport' => true,
-                'viewPath' => '@app/mail',
-            ],
-        ],
-    ],
     'aliases' => [
         '@bower' => '@vendor/bower-asset',
         '@npm'   => '@vendor/npm-asset',
     ],
+    'container' => [
+        'definitions' => [
+            // Paginación con el estilo de Bootstrap 5 en todos los GridView y ListView
+            \yii\widgets\LinkPager::class => \yii\bootstrap5\LinkPager::class,
+        ],
+    ],
+    // Módulo de gestión (solo administrador). Cada persona añade aquí sus controladores CRUD.
+    'modules' => [
+        'admin' => [
+            'class' => \app\modules\admin\Module::class,
+        ],
+    ],
     'components' => [
         'request' => [
-            // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
-            'cookieValidationKey' => 'IILTh0CqLe5e_25PxmfnhURPwPDku3zR',
+            'cookieValidationKey' => 'bf93fd805dd5c980c621e6cdf8734407',
         ],
         'cache' => [
             'class' => \yii\caching\FileCache::class,
         ],
         'user' => [
-            'identityClass' => \app\models\User::class,
-            'enableAutoLogin' => true,
+            // El administrador no está en una tabla: lo busca la clase Administrador en params.php
+            'identityClass' => \app\models\Administrador::class,
+            'enableAutoLogin' => false,
+            'loginUrl' => ['site/login'],
         ],
         'errorHandler' => [
             'errorAction' => 'site/error',
         ],
-        'mailer' => \yii\mail\MailerInterface::class,
+        'formatter' => [
+            'thousandSeparator' => '.',
+            'decimalSeparator' => ',',
+            'nullDisplay' => '—',
+        ],
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
             'targets' => [
@@ -47,32 +58,33 @@ $config = [
             ],
         ],
         'db' => $db,
-        /*
         'urlManager' => [
+            // URL limpias: /ranking en vez de index.php?r=equipo/ranking
             'enablePrettyUrl' => true,
             'showScriptName' => false,
             'rules' => [
+                '' => 'site/index',
+                'login' => 'site/login',
+                'logout' => 'site/logout',
+                'panel' => 'equipo/panel',
+                'ranking' => 'equipo/ranking',
+                'ciclista/<id:\d+>' => 'ciclista/view',
+                'etapa/<id:\d+>' => 'etapa/view',
             ],
         ],
-        */
     ],
     'params' => $params,
 ];
 
 if (YII_ENV_DEV) {
-    // configuration adjustments for 'dev' environment
     $config['bootstrap'][] = 'debug';
     $config['modules']['debug'] = [
         'class' => \yii\debug\Module::class,
-        // uncomment the following to add your IP if you are not connecting from localhost.
-        //'allowedIPs' => ['127.0.0.1', '::1'],
     ];
 
     $config['bootstrap'][] = 'gii';
     $config['modules']['gii'] = [
         'class' => \yii\gii\Module::class,
-        // uncomment the following to add your IP if you are not connecting from localhost.
-        //'allowedIPs' => ['127.0.0.1', '::1'],
     ];
 }
 

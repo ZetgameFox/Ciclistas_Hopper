@@ -1,88 +1,62 @@
 <?php
 
-declare(strict_types=1);
-
 namespace app\models;
 
 use Yii;
 use yii\base\Model;
-use yii\base\Security;
 
 /**
- * LoginForm is the model behind the login form.
- *
- * @property-read User|null $user
- *
+ * Formulario de acceso del administrador.
+ */
 class LoginForm extends Model
 {
-    public string $username = '';
-    public string $password = '';
-    public bool $rememberMe = true;
-    private User|null $_user = null;
-    private bool $_userLoaded = false;
-    public function __construct(private readonly Security $security, $config = [])
-    {
-        parent::__construct($config);
-    }
+    public $usuario;
+    public $password;
 
-    /**
-     * @return array the validation rules.
-     */
-    public function rules(): array
+    private $_administrador = false;
+
+    public function rules()
     {
         return [
-            // username and password are both required
-            [['username', 'password'], 'required'],
-            // rememberMe must be a boolean value
-            ['rememberMe', 'boolean'],
-            // password is validated by validatePassword()
-            ['password', 'validatePassword'],
+            [['usuario', 'password'], 'required'],
+            [['usuario'], 'string', 'max' => 50],
+            ['password', 'validarPassword'],
         ];
     }
 
-    /**
-     * Validates the password.
-     * This method serves as the inline validation for password.
-     *
-     * @param string $attribute the attribute currently being validated
-     * @param array $params the additional name-value pairs given in the rule
-     */
-    public function validatePassword(string $attribute, array|null $params): void
+    public function attributeLabels()
+    {
+        return [
+            'usuario' => 'Usuario',
+            'password' => 'Contraseña',
+        ];
+    }
+
+    /** Usuario o contraseña incorrectos: el mismo mensaje para no dar pistas. */
+    public function validarPassword($attribute)
     {
         if (!$this->hasErrors()) {
-            $user = $this->getUser();
-
-            if (!$user || !$this->security->validatePassword($this->password, $user->passwordHash)) {
-                $this->addError($attribute, 'Incorrect username or password.');
+            $admin = $this->getAdministrador();
+            if (!$admin || !$admin->validatePassword($this->password)) {
+                $this->addError($attribute, 'Usuario o contraseña incorrectos.');
             }
         }
     }
 
-    /**
-     * Logs in a user using the provided username and password.
-     * @return bool whether the user is logged in successfully
-     */
-    public function login(): bool
+    /** Inicia la sesión si los datos son correctos. */
+    public function login()
     {
         if ($this->validate()) {
-            return Yii::$app->user->login($this->getUser(), $this->rememberMe ? 3600 * 24 * 30 : 0);
+            return Yii::$app->user->login($this->getAdministrador());
         }
-
         return false;
     }
 
-    /**
-     * Finds user by [[username]]
-     *
-     * @return User|null
-     */
-    public function getUser(): User|null
+    public function getAdministrador()
     {
-        if (!$this->_userLoaded) {
-            $this->_user = User::findByUsername($this->username);
-            $this->_userLoaded = true;
+        if ($this->_administrador === false) {
+            $this->_administrador = Administrador::findByUsername($this->usuario);
         }
-
-        return $this->_user;
+        return $this->_administrador;
     }
 }

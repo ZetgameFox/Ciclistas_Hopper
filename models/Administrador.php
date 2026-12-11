@@ -9,46 +9,58 @@ use yii\web\IdentityInterface;
 /**
  * Usuario administrador SIN tabla en la base de datos.
  *
- * El enunciado no deja añadir tablas, así que el único administrador se
- * define en config/params.php (usuario y hash de la contraseña).
+ * El enunciado no deja añadir tablas, así que los administradores (uno por
+ * integrante del equipo) se definen en config/params.php, en 'administradores':
+ *   'usuario' => ['id' => número único, 'hash' => password_hash de la contraseña]
+ *
  * Implementa IdentityInterface para que Yii pueda usarlo en el login
- * (Yii::$app->user->login(), Yii::$app->user->isGuest...).
+ * (Yii::$app->user->login(), Yii::$app->user->isGuest, ->identity...).
  */
 class Administrador extends BaseObject implements IdentityInterface
 {
-    /** Solo hay un administrador, así que su id es fijo. */
-    const ID = 1;
-
     public $id;
     public $usuario;
+    /** Hash de la contraseña (no se muestra nunca). */
+    private $hash;
 
-    /** Crea el objeto con los datos de params.php. */
-    private static function crear()
+    /** Lista de administradores de params.php. */
+    private static function lista()
     {
-        return new static([
-            'id' => self::ID,
-            'usuario' => Yii::$app->params['adminUsuario'],
-        ]);
+        return Yii::$app->params['administradores'];
+    }
+
+    /** Crea el objeto a partir de una entrada de la lista. */
+    private static function crear($usuario, array $datos)
+    {
+        $admin = new static(['id' => $datos['id'], 'usuario' => $usuario]);
+        $admin->hash = $datos['hash'];
+        return $admin;
     }
 
     /** Busca por nombre de usuario (lo usa el formulario de login). */
     public static function findByUsername($usuario)
     {
-        return $usuario === Yii::$app->params['adminUsuario'] ? self::crear() : null;
+        $lista = self::lista();
+        return isset($lista[$usuario]) ? self::crear($usuario, $lista[$usuario]) : null;
     }
 
-    /** Comprueba la contraseña contra el hash guardado en params.php. */
+    /** Comprueba la contraseña contra el hash de ese administrador. */
     public function validatePassword($password)
     {
-        return Yii::$app->security->validatePassword($password, Yii::$app->params['adminHash']);
+        return Yii::$app->security->validatePassword($password, $this->hash);
     }
 
     // ----- Métodos que exige IdentityInterface -----
 
-    /** Yii guarda el id en sesión y con él recupera al usuario en cada página. */
+    /** Yii guarda el id en sesión y con él recupera al administrador en cada página. */
     public static function findIdentity($id)
     {
-        return (int) $id === self::ID ? self::crear() : null;
+        foreach (self::lista() as $usuario => $datos) {
+            if ((int) $datos['id'] === (int) $id) {
+                return self::crear($usuario, $datos);
+            }
+        }
+        return null;
     }
 
     /** Solo para APIs con token: el proyecto no usa API, así que no hay. */

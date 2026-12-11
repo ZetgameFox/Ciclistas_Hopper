@@ -4,7 +4,6 @@
 /** @var string $content */
 
 use app\assets\AppAsset;
-use app\widgets\SelectorEquipo;
 use yii\bootstrap5\Breadcrumbs;
 use yii\bootstrap5\Html;
 use yii\bootstrap5\Nav;
@@ -21,7 +20,7 @@ $appNombre = Yii::$app->params['appNombre'];
 // Menú de consulta (para todos). Nav marca solo el enlace de la página actual.
 $menu = [
     ['label' => 'Inicio', 'url' => ['/site/index']],
-    ['label' => 'Mi equipo', 'url' => ['/equipo/panel']],
+    ['label' => 'Equipos', 'url' => ['/equipo/panel']],
     ['label' => 'Rivales', 'items' => [
         ['label' => 'Ranking de equipos', 'url' => ['/equipo/ranking']],
         ['label' => 'Comparador', 'url' => ['/comparador/index']],
@@ -75,8 +74,6 @@ if (!Yii::$app->user->isGuest) {
         'options' => ['class' => 'navbar-nav me-auto'],
         'items' => $menu,
     ]);
-
-    echo SelectorEquipo::widget();
 
     // Acceso o salida del administrador
     if (Yii::$app->user->isGuest) {

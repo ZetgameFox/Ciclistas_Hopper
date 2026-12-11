@@ -12,7 +12,7 @@ $f = Yii::$app->formatter;
 
 // Accesos a las funcionalidades: [título, descripción, ruta]
 $accesos = [
-    ['Mi equipo', 'Plantilla, victorias, puertos, días de maillot y ciclistas sin rendimiento.', 'equipo/panel'],
+    ['Equipos', 'Elige tu equipo y mira su plantilla, victorias, puertos, días de maillot y ciclistas sin rendimiento.', 'equipo/panel'],
     ['Ranking de equipos', 'Todos los equipos ordenados por victorias, puertos, maillots o edad.', 'equipo/ranking'],
     ['Comparador', 'Tu equipo contra un rival, cara a cara.', 'comparador/index'],
     ['Maillots', 'Quién llevó cada maillot y cuánto vale en premios.', 'maillot/index'],
@@ -45,10 +45,11 @@ $cifras = [
                     <h2 class="h4"><?= Html::encode($miEquipo['nombre']) ?></h2>
                     <p class="mb-1 text-secondary">Director: <?= Html::encode($miEquipo['director'] ?? '—') ?></p>
                     <p class="mb-2"><?= $miEquipo['ciclistas'] ?> ciclistas · <?= $miEquipo['etapas'] ?> etapas ganadas</p>
-                    <?= Html::a('Ver el panel de mi equipo', ['/equipo/panel'], ['class' => 'btn btn-dark btn-sm']) ?>
+                    <?= Html::a('Ver en Equipos', ['/equipo/panel'], ['class' => 'btn btn-dark btn-sm']) ?>
                 <?php else: ?>
                     <h2 class="h4">Sin elegir</h2>
-                    <p class="mb-0 text-secondary">Elige tu equipo en la barra de arriba para ver sus datos.</p>
+                    <p class="mb-2 text-secondary">Elige tu equipo en la página Equipos para ver sus datos.</p>
+                    <?= Html::a('Ir a Equipos', ['/equipo/panel'], ['class' => 'btn btn-dark btn-sm']) ?>
                 <?php endif ?>
             </div>
         </div>

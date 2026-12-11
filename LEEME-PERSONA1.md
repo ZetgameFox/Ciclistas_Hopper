@@ -21,8 +21,8 @@ layout, selector de equipo, portada, login, módulo de gestión y CRUD de `lleva
 | `assets/AppAsset.php` | CSS y JS que carga el layout (sin el `color-mode.js` de la plantilla) |
 | `web/css/site.css` | Estilos propios: de momento casi vacío, preparado para la identidad visual |
 | `web/.htaccess` | Necesario para las URL limpias |
-| `views/layouts/main.php` | Plantilla común: barra de navegación con menús desplegables, selector de equipo, acceso admin, avisos, migas y pie |
-| `widgets/SelectorEquipo.php` + `widgets/views/selector.php` | Desplegable de equipos (la consulta va en la clase, la vista solo pinta) |
+| `views/layouts/main.php` | Plantilla común: barra de navegación con menús desplegables, acceso admin, avisos, migas y pie |
+| `widgets/SelectorEquipo.php` + `widgets/views/selector.php` | Desplegable de equipos para la página Equipos (la consulta va en la clase, la vista solo pinta) |
 | `controllers/SiteController.php` | Portada, `actionSeleccionar`, login, logout y error |
 | `views/site/index.php`, `login.php`, `error.php` | Portada, acceso del admin y página de error propia |
 | `modules/admin/Module.php` | Módulo de gestión; su `AccessControl` solo deja entrar al admin |
@@ -49,7 +49,7 @@ layout, selector de equipo, portada, login, módulo de gestión y CRUD de `lleva
    marca **rewrite_module** (Wamp se reinicia solo).
 6. Abre `http://localhost/<carpeta-del-proyecto>/web/` y prueba:
    - La portada muestra 21 equipos, 100 ciclistas, 21 etapas, 3.520 km y 14 puertos.
-   - Elegir un equipo en el menú: sale el aviso verde y su resumen en la portada.
+   - Elegir un equipo en la página Equipos: sale el aviso verde y su resumen en la portada.
    - `Acceso admin` → usuario **marcelo** (o persona2…persona5), contraseña **Hopper2026** → aparece el menú desplegable «Gestión».
    - Gestión → Maillots por etapa: listar, filtrar, asignar, editar y borrar.
    - Una URL inventada muestra la página de error propia.
@@ -79,6 +79,9 @@ hasta que cada uno suba su parte. Es normal.
   En DAO se puede escribir `código` tal cual en el SQL.
 - **Los modelos no se tocan.** Si alguien necesita un cambio, que lo pida a la persona 1.
 - **Equipo elegido por el director:** `Yii::$app->session->get('equipo')` (null si no ha elegido).
+- **Página Equipos (`equipo/panel`, persona 2):** el menú se llama «Equipos» y el selector de equipo ya no está en la barra:
+  va dentro de esta página con `<?= \app\widgets\SelectorEquipo::widget() ?>`. Si no hay equipo en sesión,
+  la página no redirige: muestra el selector y un aviso de «elige tu equipo».
 - **Excluir datos de prueba:** `Yii::$app->params['dorsalesExcluidos']` (1000) y `Yii::$app->params['equiposExcluidos']` (PDM).
 - **Rutas que espera el menú:** `equipo/panel`, `equipo/ranking`, `comparador/index`, `maillot/index`,
   `ciclista/index`, `ciclista/fichaje`, `ciclista/view`, `etapa/index`, `etapa/view`, `puerto/index`,

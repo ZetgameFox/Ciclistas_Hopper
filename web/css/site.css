@@ -25,5 +25,5 @@ main { flex: 1; }
 /* Mensaje cuando una consulta no devuelve resultados */
 .vacio { border: 1px dashed var(--bs-border-color); border-radius: var(--bs-border-radius); padding: 2rem; text-align: center; color: var(--bs-secondary-color); background: #fff; }
 
-/* Selector de equipo dentro de la barra de navegación */
+/* Selector de equipo (página Equipos) */
 .selector-equipo .form-select { min-width: 12rem; }

@@ -8,7 +8,8 @@ use yii\base\Widget;
 use yii\helpers\ArrayHelper;
 
 /**
- * Desplegable para que el director elija su equipo. Se usa en el layout.
+ * Desplegable para que el director elija su equipo. Se usa en la página Equipos
+ * (views/equipo/panel.php): <?= \app\widgets\SelectorEquipo::widget() ?>
  *
  * La consulta a la base de datos se hace AQUÍ (en la clase del widget),
  * no en la vista: la vista widgets/views/selector.php solo pinta.

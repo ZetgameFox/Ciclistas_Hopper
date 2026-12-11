@@ -22,4 +22,24 @@ class EtapaController extends Controller
         return $this->render('index', ['dataProvider' => $dataProvider,]);
     }
 
+    public function actionView($id)
+    {
+        $etapa = Etapa::find()
+            ->with([
+                'ciclista',
+                'puertos.ciclista',
+                'llevas.ciclista',
+                'llevas.maillot',
+            ])
+            ->where(['numetapa' => $id])
+            ->one();
+            
+        if ($etapa == null) {
+            throw new \yii\web\NotFoundHttpException('Etapa no encontrada.');
+            
+        }
+
+        return $this->render('view', ['etapa' => $etapa]);
+    }
+
 }

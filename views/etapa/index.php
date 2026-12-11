@@ -20,6 +20,13 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'attribute' => 'numetapa',
                 'label' => 'Etapa',
+                'value' => static function ($etapa) {
+                    return Html::a(
+                        Html::encode((string) $etapa->numetapa),
+                        ['view', 'id' => $etapa->numetapa],
+                    );
+                },
+                'format' => 'raw',
             ],
             'salida',
             'llegada',

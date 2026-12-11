@@ -6,7 +6,7 @@ use Yii;
 use yii\base\Model;
 
 /**
- * Formulario de acceso del administrador.
+ *Formulario de acceso del administrador.
  */
 class LoginForm extends Model
 {

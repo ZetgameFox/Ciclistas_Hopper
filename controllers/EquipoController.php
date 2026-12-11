@@ -55,15 +55,17 @@ class EquipoController extends Controller
     }
 
     /**
-     * Panel del director: resumen y rendimiento de la plantilla del equipo
-     * guardado en sesión.
+     * Página Equipos: el director elige su equipo con el selector (está en la
+     * vista) y ve el resumen y el rendimiento de la plantilla guardada en sesión.
      */
     public function actionPanel()
     {
         $equipo = Yii::$app->session->get(self::SESION_EQUIPO);
+
+        // Sin equipo elegido: no se redirige, se muestra la página solo con el
+        // selector, porque ahora el selector está aquí y no en la barra.
         if (empty($equipo)) {
-            Yii::$app->session->setFlash('warning', 'Elige un equipo para ver su panel.');
-            return $this->redirect(['site/index']);
+            return $this->render('panel', ['equipo' => null]);
         }
         
         $db = Yii::$app->db;
@@ -85,7 +87,7 @@ class EquipoController extends Controller
         if ((int) $resumen['ciclistas'] === 0) {
             Yii::$app->session->remove(self::SESION_EQUIPO);
             Yii::$app->session->setFlash('warning', 'El equipo elegido no tiene ciclistas.');
-            return $this->redirect(['site/index']);
+            return $this->redirect(['equipo/panel']);
         }
 
         // Victorias de etapa por ciclista (solo quien tiene alguna).

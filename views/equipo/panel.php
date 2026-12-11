@@ -1,16 +1,17 @@
 <?php
 
+use app\widgets\SelectorEquipo;
 use yii\helpers\Html;
 
 /** @var yii\web\View $this */
-/** @var string $equipo */
+/** @var string|null $equipo  null si todavía no se ha elegido */
 /** @var array $resumen */
 /** @var array $victorias */
 /** @var array $puertos */
 /** @var array $maillots */
 /** @var array $sinRendimiento */
 
-$this->title = 'Panel de ' . $equipo;
+$this->title = 'Equipos';
 
 /** Enlace a la ficha del ciclista (ajustar la ruta a la del equipo). */
 $fichaCiclista = function (array $fila) {
@@ -19,7 +20,17 @@ $fichaCiclista = function (array $fila) {
 ?>
 <div class="equipo-panel">
 
-    <h1 class="h2 mb-4"><?= Html::encode($this->title) ?></h1>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1 class="h2 mb-0"><?= Html::encode($this->title) ?></h1>
+        <!-- Selector de equipo: al elegir, vuelve a esta misma página -->
+        <?= SelectorEquipo::widget() ?>
+    </div>
+
+    <?php if ($equipo === null): ?>
+        <p class="vacio">Elige tu equipo en el desplegable de arriba para ver su plantilla, victorias, puertos y maillots.</p>
+    <?php else: ?>
+
+    <h2 class="h3 mb-4"><?= Html::encode($equipo) ?></h2>
 
     <section aria-labelledby="titulo-resumen" class="mb-5">
         <h2 id="titulo-resumen" class="h4 mb-3">Resumen de la plantilla</h2>
@@ -158,5 +169,7 @@ $fichaCiclista = function (array $fila) {
             </ul>
         <?php endif; ?>
     </section>
+
+    <?php endif; ?>
 
 </div>

@@ -21,7 +21,10 @@ class AppAsset extends AssetBundle
     public $css = [
         'css/site.css',
     ];
-    public $js = [];
+    // Animaciones e interacción propias (JavaScript sin librerías)
+    public $js = [
+        'js/spokr.js',
+    ];
     public $depends = [
         YiiAsset::class,
         BootstrapAsset::class,

@@ -16,12 +16,12 @@ $this->params['sinContenedor'] = true;   // pantalla partida a todo el ancho
             <path d="M0 260 L70 170 L120 200 L210 60 L280 150 L350 90 L420 180 L500 40 L560 120 L620 80 L620 260 Z" fill="#0A0A0A"/>
         </svg>
         <div class="position-relative">
-            <?= Html::img('@web/img/spokr-negro.svg', ['alt' => Yii::$app->params['appNombre'], 'width' => 340, 'height' => 104]) ?>
+            <?= $this->render('//layouts/_logo', ['color' => '#0A0A0A', 'clase' => 'logo-acceso', 'alt' => Yii::$app->params['appNombre']]) ?>
             <p>La zona de gestión: equipos, ciclistas, etapas, puertos y maillots.</p>
         </div>
     </section>
 
-    <section class="acceso-formulario">
+    <section class="acceso-formulario" data-aparece>
         <?php $form = ActiveForm::begin(['id' => 'formulario-login']); ?>
             <div class="etiqueta">Acceso admin</div>
             <h1 class="mt-2 mb-4">Inicia sesión</h1>

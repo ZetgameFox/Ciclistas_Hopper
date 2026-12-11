@@ -9,6 +9,7 @@ use yii\bootstrap5\Html;
 use yii\bootstrap5\Nav;
 use yii\bootstrap5\NavBar;
 use yii\helpers\Url;
+use yii\web\View;
 
 AppAsset::register($this);
 
@@ -19,6 +20,9 @@ $this->registerMetaTag(['name' => 'theme-color', 'content' => '#0A0A0A']);
 // Favicon: el icono de la rueda (SVG) y un .ico para navegadores antiguos
 $this->registerLinkTag(['rel' => 'icon', 'type' => 'image/svg+xml', 'href' => Url::to('@web/favicon.svg')]);
 $this->registerLinkTag(['rel' => 'alternate icon', 'href' => Url::to('@web/favicon.ico')]);
+// Marca <html> con la clase "js" antes de pintar: así las animaciones de entrada solo
+// esconden cosas si hay JavaScript (sin JS todo se ve normal)
+$this->registerJs("document.documentElement.classList.add('js');", View::POS_HEAD);
 
 $appNombre = Yii::$app->params['appNombre'];
 
@@ -65,16 +69,16 @@ if (!Yii::$app->user->isGuest) {
     <title><?= Html::encode($this->title ? $this->title . ' · ' . $appNombre : $appNombre) ?></title>
     <?php $this->head() ?>
 </head>
-<body class="d-flex flex-column h-100">
+<body class="d-flex flex-column h-100<?= Yii::$app->controller->route === 'site/index' ? ' es-portada' : '' ?><?= Yii::$app->controller->module->id === 'admin' ? ' zona-gestion' : '' ?>">
 <?php $this->beginBody() ?>
 
 <a class="visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
 
-<header>
+<header class="cabecera-fija">
     <?php
     NavBar::begin([
         // Logo: la «o» de spokr es una rueda cuyos radios son barras de un gráfico
-        'brandLabel' => Html::img('@web/img/spokr-lima.svg', ['alt' => $appNombre . ' · inicio', 'width' => 92, 'height' => 28]),
+        'brandLabel' => $this->render('_logo', ['color' => '#E2FF3D', 'alt' => $appNombre . ' · inicio']),
         'brandUrl' => Yii::$app->homeUrl,
         'options' => ['class' => 'navbar navbar-expand-lg cabecera'],
         'collapseOptions' => ['aria-label' => 'Menú principal'],
@@ -137,7 +141,7 @@ if (!Yii::$app->user->isGuest) {
 <footer class="pie mt-auto py-4">
     <div class="container d-flex justify-content-between align-items-center flex-wrap gap-3">
         <span class="d-flex align-items-center gap-3">
-            <?= Html::img('@web/img/spokr-blanco.svg', ['alt' => $appNombre, 'width' => 59, 'height' => 18]) ?>
+            <?= $this->render('_logo', ['color' => '#F5F5F5', 'punto' => '#E2FF3D', 'clase' => 'logo-pie', 'alt' => $appNombre]) ?>
             <span>Equipo Hopper · 2º DAM Ceinmark</span>
         </span>
         <span>Datos: base de datos «ciclistas»</span>

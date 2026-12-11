@@ -81,9 +81,17 @@ class SiteController extends Controller
             }
         }
 
+        // Perfil de la vuelta: kilómetros de cada etapa, en orden (Active Record, como arrays)
+        $perfil = Etapa::find()
+            ->select(['numetapa', 'kms', 'salida', 'llegada'])
+            ->orderBy('numetapa')
+            ->asArray()
+            ->all();
+
         return $this->render('index', [
             'indicadores' => $indicadores,
             'miEquipo' => $miEquipo,
+            'perfil' => $perfil,
         ]);
     }
 

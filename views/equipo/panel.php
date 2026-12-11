@@ -1,5 +1,6 @@
 <?php
 
+use app\widgets\Barras;
 use app\widgets\SelectorEquipo;
 use yii\helpers\Html;
 
@@ -13,158 +14,89 @@ use yii\helpers\Html;
 
 $this->title = 'Equipos';
 
-/** Enlace a la ficha del ciclista (ajustar la ruta a la del equipo). */
-$fichaCiclista = function (array $fila) {
-    return Html::a(Html::encode($fila['nombre']), ['ciclista/view', 'dorsal' => $fila['dorsal']]);
-};
+/** Ruta a la ficha del ciclista (ajustar a la del compañero que la haga). */
+$rutaCiclista = fn(array $fila) => ['ciclista/view', 'dorsal' => $fila['dorsal']];
 ?>
 <div class="equipo-panel">
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <h1 class="h2 mb-0"><?= Html::encode($this->title) ?></h1>
-        <!-- Selector de equipo: al elegir, vuelve a esta misma página -->
-        <?= SelectorEquipo::widget() ?>
-    </div>
+    <?= $this->render('//layouts/_cabecera', [
+        'etiqueta' => 'Tu equipo',
+        'titulo' => 'Equipos',
+        'entradilla' => 'Elige un equipo y mira de un vistazo su plantilla y quién ha sumado victorias, puertos y maillots.',
+        // Selector de equipo: al elegir, vuelve a esta misma página
+        'acciones' => SelectorEquipo::widget(),
+    ]) ?>
 
     <?php if ($equipo === null): ?>
         <p class="vacio">Elige tu equipo en el desplegable de arriba para ver su plantilla, victorias, puertos y maillots.</p>
     <?php else: ?>
 
-    <h2 class="h3 mb-4"><?= Html::encode($equipo) ?></h2>
+    <div class="equipo-elegido">
+        <h2 class="nombre"><?= Html::encode($equipo) ?></h2>
+        <?= Html::a('Comparar con otro equipo →', ['comparador/index', 'ComparadorForm[equipoA]' => $equipo], ['class' => 'btn btn-outline-secondary btn-sm']) ?>
+    </div>
 
-    <section aria-labelledby="titulo-resumen" class="mb-5">
-        <h2 id="titulo-resumen" class="h4 mb-3">Resumen de la plantilla</h2>
-        <div class="row g-3">
-            <div class="col-6 col-md-3">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <p class="card-subtitle text-body-secondary mb-1">Ciclistas</p>
-                        <p class="display-6 mb-0"><?= Html::encode($resumen['ciclistas']) ?></p>
-                    </div>
-                </div>
+    <section aria-label="Resumen de la plantilla" class="fila-cifras" data-aparece>
+        <div class="destacada"><small>Ciclistas</small><strong><?= Html::encode($resumen['ciclistas']) ?></strong></div>
+        <div><small>Edad media</small><strong><?= Html::encode($resumen['edad_media']) ?><span class="unidad">años</span></strong></div>
+        <div><small>Más joven</small><strong><?= Html::encode($resumen['edad_min']) ?><span class="unidad">años</span></strong></div>
+        <div><small>Más veterano</small><strong><?= Html::encode($resumen['edad_max']) ?><span class="unidad">años</span></strong></div>
+    </section>
+
+    <div class="row g-3 bloque">
+        <section class="col-lg-6" aria-labelledby="titulo-victorias">
+            <div class="panel-caja">
+                <h2 id="titulo-victorias">Victorias de etapa</h2>
+                <?= Barras::widget([
+                    'filas' => $victorias,
+                    'valor' => 'victorias',
+                    'url' => $rutaCiclista,
+                    'vacio' => 'Ningún ciclista de este equipo ha ganado una etapa.',
+                ]) ?>
             </div>
-            <div class="col-6 col-md-3">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <p class="card-subtitle text-body-secondary mb-1">Edad media</p>
-                        <p class="display-6 mb-0"><?= Html::encode($resumen['edad_media']) ?></p>
-                    </div>
-                </div>
+        </section>
+        <section class="col-lg-6" aria-labelledby="titulo-puertos">
+            <div class="panel-caja">
+                <h2 id="titulo-puertos">Puertos ganados</h2>
+                <?= Barras::widget([
+                    'filas' => $puertos,
+                    'valor' => 'puertos',
+                    'url' => $rutaCiclista,
+                    'color' => 'lila',
+                    'vacio' => 'Ningún ciclista de este equipo ha ganado un puerto.',
+                ]) ?>
             </div>
-            <div class="col-6 col-md-3">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <p class="card-subtitle text-body-secondary mb-1">Ciclista más joven</p>
-                        <p class="display-6 mb-0"><?= Html::encode($resumen['edad_min']) ?> años</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <p class="card-subtitle text-body-secondary mb-1">Ciclista de más edad</p>
-                        <p class="display-6 mb-0"><?= Html::encode($resumen['edad_max']) ?> años</p>
-                    </div>
-                </div>
-            </div>
+        </section>
+    </div>
+
+    <section class="bloque" aria-labelledby="titulo-maillots">
+        <div class="bloque-titulo">
+            <h2 id="titulo-maillots">Días con maillot</h2>
+            <p>La barra son los días distintos; debajo, cuántos maillots ha llevado en total.</p>
+        </div>
+        <div class="panel-caja">
+            <?= Barras::widget([
+                'filas' => $maillots,
+                'valor' => 'dias',
+                'unidad' => ' d',
+                'url' => $rutaCiclista,
+                'detalle' => fn($f) => $f['maillots'] . ($f['maillots'] == 1 ? ' maillot llevado' : ' maillots llevados'),
+                'vacio' => 'Ningún ciclista de este equipo ha llevado un maillot.',
+            ]) ?>
         </div>
     </section>
 
-    <section aria-labelledby="titulo-victorias" class="mb-5">
-        <h2 id="titulo-victorias" class="h4 mb-3">Victorias de etapa</h2>
-        <?php if (empty($victorias)): ?>
-            <div class="alert alert-info" role="status">Ningún ciclista de este equipo ha ganado una etapa.</div>
-        <?php else: ?>
-            <div class="table-responsive">
-                <table class="table table-striped table-hover align-middle">
-                    <caption class="visually-hidden">Victorias de etapa por ciclista</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">Ciclista</th>
-                            <th scope="col" class="text-end">Victorias</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($victorias as $fila): ?>
-                            <tr>
-                                <td><?= $fichaCiclista($fila) ?></td>
-                                <td class="text-end"><?= Html::encode($fila['victorias']) ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        <?php endif; ?>
-    </section>
-
-    <section aria-labelledby="titulo-puertos" class="mb-5">
-        <h2 id="titulo-puertos" class="h4 mb-3">Puertos ganados</h2>
-        <?php if (empty($puertos)): ?>
-            <div class="alert alert-info" role="status">Ningún ciclista de este equipo ha ganado un puerto.</div>
-        <?php else: ?>
-            <div class="table-responsive">
-                <table class="table table-striped table-hover align-middle">
-                    <caption class="visually-hidden">Puertos ganados por ciclista</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">Ciclista</th>
-                            <th scope="col" class="text-end">Puertos</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($puertos as $fila): ?>
-                            <tr>
-                                <td><?= $fichaCiclista($fila) ?></td>
-                                <td class="text-end"><?= Html::encode($fila['puertos']) ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        <?php endif; ?>
-    </section>
-
-    <section aria-labelledby="titulo-maillots" class="mb-5">
-        <h2 id="titulo-maillots" class="h4 mb-3">Maillots</h2>
-        <?php if (empty($maillots)): ?>
-            <div class="alert alert-info" role="status">Ningún ciclista de este equipo ha llevado un maillot.</div>
-        <?php else: ?>
-            <div class="table-responsive">
-                <table class="table table-striped table-hover align-middle">
-                    <caption class="visually-hidden">Días con maillot por ciclista</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">Ciclista</th>
-                            <th scope="col" class="text-end">Días con maillot</th>
-                            <th scope="col" class="text-end">Maillots llevados</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($maillots as $fila): ?>
-                            <tr>
-                                <td><?= $fichaCiclista($fila) ?></td>
-                                <td class="text-end"><?= Html::encode($fila['dias']) ?></td>
-                                <td class="text-end"><?= Html::encode($fila['maillots']) ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        <?php endif; ?>
-    </section>
-
-    <section aria-labelledby="titulo-sin-rendimiento" class="mb-4">
-        <h2 id="titulo-sin-rendimiento" class="h4 mb-3">Ciclistas sin rendimiento</h2>
-        <p class="text-body-secondary">Sin victorias de etapa, sin puertos y sin maillots.</p>
+    <section class="bloque" aria-labelledby="titulo-sin-rendimiento">
+        <div class="bloque-titulo">
+            <h2 id="titulo-sin-rendimiento">Ciclistas sin rendimiento</h2>
+            <p>Sin victorias de etapa, sin puertos y sin maillots.</p>
+        </div>
         <?php if (empty($sinRendimiento)): ?>
-            <div class="alert alert-success" role="status">Todos los ciclistas del equipo han logrado algún resultado.</div>
+            <p class="vacio">Todos los ciclistas del equipo han logrado algún resultado.</p>
         <?php else: ?>
-            <ul class="list-group">
+            <ul class="chips">
                 <?php foreach ($sinRendimiento as $fila): ?>
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        <?= $fichaCiclista($fila) ?>
-                        <span class="text-body-secondary"><?= Html::encode($fila['edad']) ?> años</span>
-                    </li>
+                    <li><?= Html::a(Html::encode($fila['nombre']) . ' <small>' . Html::encode($fila['edad']) . ' años</small>', $rutaCiclista($fila)) ?></li>
                 <?php endforeach; ?>
             </ul>
         <?php endif; ?>

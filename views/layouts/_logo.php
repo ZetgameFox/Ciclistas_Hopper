@@ -1,0 +1,18 @@
+<?php
+
+/**
+ * Logo de spokr en SVG dentro de la página (no como <img>), para poder
+ * animar la rueda: la «o» es una rueda cuyos radios son barras de gráfico.
+ *
+ * @var string $color  color de las letras y la rueda
+ * @var string $punto  color del punto final
+ * @var string $clase  clases CSS extra
+ * @var string $alt    texto para lectores de pantalla
+ */
+
+$color = $color ?? '#E2FF3D';
+$punto = $punto ?? $color;
+$clase = $clase ?? '';
+$alt = $alt ?? 'spokr';
+?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -777 3259 997" class="logo-spokr <?= $clase ?>" role="img" aria-label="<?= \yii\helpers\Html::encode($alt) ?>"><g fill="<?= $color ?>"><path d="M269 12Q179 12 112.5 -30.5Q46 -73 22 -145L132 -197Q153 -153 189.0 -128.0Q225 -103 269 -103Q301 -103 318.0 -116.0Q335 -129 335 -152Q335 -164 329.0 -172.5Q323 -181 311.0 -188.0Q299 -195 281 -200L188 -226Q121 -245 85.0 -287.5Q49 -330 49 -388Q49 -439 75.0 -477.0Q101 -515 148.0 -536.5Q195 -558 256 -558Q336 -558 396.5 -520.5Q457 -483 482 -415L371 -363Q359 -397 327.5 -417.5Q296 -438 256 -438Q227 -438 210.5 -426.0Q194 -414 194 -393Q194 -382 200.0 -373.0Q206 -364 219.5 -357.0Q233 -350 253 -344L340 -318Q408 -298 444.0 -257.5Q480 -217 480 -158Q480 -107 453.5 -69.0Q427 -31 380.0 -9.5Q333 12 269 12Z"/><path d="M570 200V-546H710V-489Q734 -518 771 -536Q817 -558 877 -558Q955 -558 1018.0 -520.0Q1081 -482 1118.0 -417.5Q1155 -353 1155 -273Q1155 -194 1118.5 -129.0Q1082 -64 1019.0 -26.0Q956 12 876 12Q820 12 773 -9Q743 -21 720 -42V200ZM858 -123Q900 -123 932.0 -142.0Q964 -161 982.0 -195.0Q1000 -229 1000.0 -273.0Q1000 -317 982.0 -350.5Q964 -384 932.0 -403.5Q900 -423 858 -423Q818 -423 786.5 -404.0Q755 -385 737.5 -351.0Q720 -317 720.0 -273.0Q720 -229 737.5 -195.0Q755 -161 786.5 -142.0Q818 -123 858 -123Z"/><path d="M1894 0V-757H2044V-349L2229 -546H2414L2216 -326L2413 0H2243L2104 -233L2044 -167V0Z"/><path d="M2480 0V-546H2620V-465Q2638 -509 2670 -528Q2711 -552 2768 -552H2800V-422H2753Q2698 -422 2664.0 -388.5Q2630 -355 2630 -294V0Z"/></g><g class="rueda"><circle cx="1513.5" cy="-273.0" r="267.6" fill="none" stroke="<?= $color ?>" stroke-width="49.7"/><line x1="1513.5" y1="-273.0" x2="1513.5" y2="-510.9" stroke="<?= $color ?>" stroke-width="21.9" stroke-linecap="butt"/><line x1="1513.5" y1="-273.0" x2="1587.3" y2="-400.7" stroke="<?= $color ?>" stroke-width="21.9" stroke-linecap="butt"/><line x1="1513.5" y1="-273.0" x2="1690.7" y2="-375.3" stroke="<?= $color ?>" stroke-width="21.9" stroke-linecap="butt"/><line x1="1513.5" y1="-273.0" x2="1632.5" y2="-273.0" stroke="<?= $color ?>" stroke-width="21.9" stroke-linecap="butt"/><line x1="1513.5" y1="-273.0" x2="1709.2" y2="-160.0" stroke="<?= $color ?>" stroke-width="21.9" stroke-linecap="butt"/><line x1="1513.5" y1="-273.0" x2="1596.8" y2="-128.8" stroke="<?= $color ?>" stroke-width="21.9" stroke-linecap="butt"/><line x1="1513.5" y1="-273.0" x2="1513.5" y2="-35.1" stroke="<?= $color ?>" stroke-width="21.9" stroke-linecap="butt"/><line x1="1513.5" y1="-273.0" x2="1446.9" y2="-157.6" stroke="<?= $color ?>" stroke-width="21.9" stroke-linecap="butt"/><line x1="1513.5" y1="-273.0" x2="1348.7" y2="-177.8" stroke="<?= $color ?>" stroke-width="21.9" stroke-linecap="butt"/><line x1="1513.5" y1="-273.0" x2="1356.5" y2="-273.0" stroke="<?= $color ?>" stroke-width="21.9" stroke-linecap="butt"/><line x1="1513.5" y1="-273.0" x2="1323.9" y2="-382.4" stroke="<?= $color ?>" stroke-width="21.9" stroke-linecap="butt"/><line x1="1513.5" y1="-273.0" x2="1456.4" y2="-371.9" stroke="<?= $color ?>" stroke-width="21.9" stroke-linecap="butt"/><circle cx="1513.5" cy="-273.0" r="38.0" fill="<?= $color ?>"/></g><path d="M2940 0V-150H3090V0Z" fill="<?= $punto ?>" class="punto"/></svg>

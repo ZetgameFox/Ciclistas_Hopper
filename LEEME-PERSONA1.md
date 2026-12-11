@@ -98,16 +98,37 @@ Ya está aplicada. Si hay que cambiar algo, solo se tocan estos archivos:
 | Qué | Dónde |
 |---|---|
 | Nombre | `config/params.php` → `appNombre` (y `name` en `config/web.php`) |
-| Logo | `web/img/spokr-lima.svg` (cabecera), `spokr-negro.svg` (login), `spokr-blanco.svg` (pie) |
+| Logo | `views/layouts/_logo.php` (SVG dentro de la página para poder girar la rueda) y copias en `web/img/` |
 | Favicon | `web/favicon.svg` y `web/favicon.ico` (los enlaza el layout) |
 | Colores | Variables de `:root` al principio de `web/css/site.css` (lima `#E2FF3D` sobre negro `#0A0A0A`) |
 | Fuentes | `web/fonts/` (Plus Jakarta Sans y JetBrains Mono, licencia OFL), declaradas con `@font-face` en `site.css` |
 | Modo oscuro | `data-bs-theme="dark"` en `views/layouts/main.php`: Bootstrap ya pinta en oscuro |
+| Animaciones | `web/js/spokr.js` (JavaScript propio, sin librerías) y la sección 7 de `site.css`. Respetan «reducir movimiento» |
 | Páginas a todo el ancho | En la vista: `$this->params['sinContenedor'] = true;` (lo usan la portada y el login) |
+
+**Animaciones automáticas:** los bloques de cada página aparecen al entrar en pantalla, los números enteros
+de `.indicador-valor` y `.display-6` cuentan desde 0, y en las tablas del ranking, maillots y panel sale una
+barra lima bajo la columna ordenada (o la última numérica). No hay que añadir nada en las vistas.
 
 **Para el resto del equipo:** usad las clases normales de Bootstrap. `btn-dark` / `btn-primary` salen en lima
 (acción principal), `btn-outline-secondary` sale con borde (acción secundaria), las tablas y tarjetas ya salen
 oscuras. Sobre el lima el texto va siempre en negro.
+
+## Kit de páginas (para que todas se parezcan)
+
+Las pantallas ya no son solo tablas. Si haces una página nueva (por ejemplo, la de ciclistas), usa estas piezas:
+
+| Pieza | Cómo se usa |
+|---|---|
+| Cabecera de página | `<?= $this->render('//layouts/_cabecera', ['etiqueta' => 'Ciclistas', 'titulo' => $this->title, 'entradilla' => 'Frase corta', 'acciones' => Html::a(...)]) ?>` |
+| Fila de cifras | `<section class="fila-cifras"><div class="destacada"><small>Texto</small><strong>21</strong></div>...</section>` (los números cuentan solos al verse) |
+| Barras | `Barras::widget(['filas' => $filas, 'etiqueta' => 'nombre', 'valor' => 'victorias', 'url' => fn($f) => [...]])` (`app\widgets\Barras`) |
+| Perfil de la vuelta | `$this->render('//layouts/_perfil', ['perfil' => $perfil])` |
+| Bloques | `.bloque` + `.bloque-titulo` para cada sección, `.panel-caja` para la caja oscura |
+| Chapas | `<span class="chapa">200 km</span>`, `chapa-acento` (lima), `chapa-E`/`chapa-1` (categorías) |
+| Filtros | el formulario dentro de `<div class="caja-filtros">` |
+
+Ninguna pieza hace consultas: solo pintan lo que ya manda el controlador. Lo único que se ha tocado de controladores es `EtapaController` (una consulta AR más para el perfil y la etapa anterior/siguiente).
 
 ## Lo que queda de tu parte
 

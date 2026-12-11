@@ -734,6 +734,9 @@ hr { border-color: var(--app-borde); opacity: 1; }
 .gestion-inicio .accesos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 991.98px) { .gestion-inicio .accesos { grid-template-columns: 1fr; } }
 
+/* Desplegables hechos con form-control (ActiveForm de yii\widgets): misma flecha que form-select */
+select.form-control { appearance: none; padding-right: 2.25rem; background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right .75rem center; background-size: 16px 12px; }
+
 /* Gestión: una etiqueta encima del título de todas sus páginas */
 .zona-gestion .contenido h1::before { content: 'GESTIÓN'; display: block; font-family: var(--app-mono); font-size: .75rem; font-weight: 700; letter-spacing: .08em; color: var(--app-acento); margin-bottom: .6rem; }
 .zona-gestion .contenido h1 { font-size: clamp(2rem, 1.5rem + 1.8vw, 2.8rem); letter-spacing: -.03em; margin-bottom: .6rem; }

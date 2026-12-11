@@ -7,24 +7,32 @@ use yii\bootstrap5\ActiveForm;
 use yii\helpers\Html;
 
 $this->title = 'Acceso de administrador';
-$this->params['breadcrumbs'][] = $this->title;
+$this->params['sinContenedor'] = true;   // pantalla partida a todo el ancho
 ?>
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <div class="card">
-            <div class="card-body p-4">
-                <h1 class="h3"><?= Html::encode($this->title) ?></h1>
-                <p class="text-secondary">Solo el administrador puede añadir, editar y borrar datos. Para consultar no hace falta entrar.</p>
-
-                <?php $form = ActiveForm::begin(['id' => 'formulario-login']); ?>
-                    <?= $form->field($model, 'usuario')->textInput(['autofocus' => true, 'autocomplete' => 'username']) ?>
-                    <?= $form->field($model, 'password')->passwordInput(['autocomplete' => 'current-password']) ?>
-                    <div class="d-flex gap-2 align-items-center mt-3">
-                        <?= Html::submitButton('Entrar', ['class' => 'btn btn-dark px-4']) ?>
-                        <?= Html::a('Volver al inicio', ['/site/index'], ['class' => 'btn btn-link']) ?>
-                    </div>
-                <?php ActiveForm::end(); ?>
-            </div>
+<div class="acceso">
+    <section class="acceso-marca" aria-label="spokr">
+        <?= Html::a('← Volver al panel', ['/site/index']) ?>
+        <svg class="monte" viewBox="0 0 620 260" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 260 L70 170 L120 200 L210 60 L280 150 L350 90 L420 180 L500 40 L560 120 L620 80 L620 260 Z" fill="#0A0A0A"/>
+        </svg>
+        <div class="position-relative">
+            <?= $this->render('//layouts/_logo', ['color' => '#0A0A0A', 'clase' => 'logo-acceso', 'alt' => Yii::$app->params['appNombre']]) ?>
+            <p>La zona de gestión: equipos, ciclistas, etapas, puertos y maillots.</p>
         </div>
-    </div>
+    </section>
+
+    <section class="acceso-formulario" data-aparece>
+        <?php $form = ActiveForm::begin(['id' => 'formulario-login']); ?>
+            <div class="etiqueta">Acceso admin</div>
+            <h1 class="mt-2 mb-4">Inicia sesión</h1>
+
+            <?= $form->field($model, 'usuario')->textInput(['autofocus' => true, 'autocomplete' => 'username']) ?>
+            <?= $form->field($model, 'password')->passwordInput(['autocomplete' => 'current-password']) ?>
+
+            <div class="d-grid mt-4">
+                <?= Html::submitButton('Entrar', ['class' => 'btn btn-dark btn-lg']) ?>
+            </div>
+            <p class="text-secondary small mt-4 mb-0">Solo los administradores pueden añadir, editar y borrar datos. Para consultar no hace falta entrar.</p>
+        <?php ActiveForm::end(); ?>
+    </section>
 </div>

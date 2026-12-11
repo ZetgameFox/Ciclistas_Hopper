@@ -29,20 +29,55 @@ $urlOrden = function (string $clave) use ($orden, $dir) {
     }
     return Url::to(['equipo/ranking', 'orden' => $clave, 'dir' => $nuevoDir]);
 };
+
+/** Podio: los tres primeros del orden actual, solo si se ordena por una cifra de mayor a menor. */
+$podio = ($orden !== 'equipo' && $dir === 'desc') ? array_slice($equipos, 0, 3) : [];
 ?>
 <div class="equipo-ranking">
 
-    <h1 class="h2 mb-2"><?= Html::encode($this->title) ?></h1>
-    <p class="text-body-secondary mb-4">Pulsa una cabecera para ordenar la tabla. Pulsa un equipo para ver su panel.</p>
+    <?= $this->render('//layouts/_cabecera', [
+        'etiqueta' => 'Rivales',
+        'titulo' => $this->title,
+        'entradilla' => 'Pulsa una cabecera para ordenar la tabla. Pulsa un equipo para ver su panel.',
+    ]) ?>
+
+    <nav class="ordenar-por" aria-label="Ordenar el ranking">
+        <span class="etiqueta">Ordenar por</span>
+        <?php foreach ($columnas as $clave => $columna): ?>
+            <?= Html::a(Html::encode($columna['titulo']), ['equipo/ranking', 'orden' => $clave, 'dir' => $clave === 'equipo' ? 'asc' : 'desc'], [
+                'class' => 'chapa' . ($clave === $orden ? ' chapa-acento' : ''),
+                'aria-current' => $clave === $orden ? 'true' : null,
+            ]) ?>
+        <?php endforeach; ?>
+    </nav>
 
     <?php if (empty($equipos)): ?>
-        <div class="alert alert-info" role="status">No hay equipos con ciclistas que mostrar.</div>
+        <p class="vacio">No hay equipos con ciclistas que mostrar.</p>
     <?php else: ?>
+
+        <?php if ($podio !== []): ?>
+            <section aria-label="Podio: los tres primeros por <?= Html::encode(mb_strtolower($columnas[$orden]['titulo'])) ?>">
+                <div class="podio" data-aparece>
+                    <?php foreach ([1, 0, 2] as $i): ?>
+                        <?php if (!isset($podio[$i])) continue; $fila = $podio[$i]; ?>
+                        <?= Html::a(
+                            '<div class="quien"><b>' . Html::encode($fila['equipo']) . '</b><span>' . Html::encode($fila['ciclistas']) . ' ciclistas · ' . Html::encode($fila['edad_media']) . ' años de media</span></div>'
+                            . '<div class="peana"><span class="pos">' . ($i + 1) . '</span><span class="cifra">' . Html::encode($fila[$orden]) . '<small>' . Html::encode(mb_strtolower($columnas[$orden]['titulo'])) . '</small></span></div>',
+                            ['equipo/seleccionar', 'nombre' => $fila['equipo']],
+                            ['class' => 'podio-puesto p' . ($i + 1)]
+                        ) ?>
+                    <?php endforeach; ?>
+                </div>
+                <div class="podio-base"></div>
+            </section>
+        <?php endif; ?>
+
         <div class="table-responsive">
             <table class="table table-striped table-hover align-middle">
                 <caption class="visually-hidden">Ranking de equipos por victorias, puertos, maillots y edad media</caption>
                 <thead>
                     <tr>
+                        <th scope="col" class="col-pos">#</th>
                         <?php foreach ($columnas as $clave => $columna): ?>
                             <?php
                             $activa = $clave === $orden;
@@ -59,8 +94,9 @@ $urlOrden = function (string $clave) use ($orden, $dir) {
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($equipos as $fila): ?>
+                    <?php foreach ($equipos as $pos => $fila): ?>
                         <tr>
+                            <td class="col-pos"><?= $pos + 1 ?></td>
                             <td><?= Html::a(Html::encode($fila['equipo']), ['equipo/seleccionar', 'nombre' => $fila['equipo']]) ?></td>
                             <td class="text-end"><?= Html::encode($fila['ciclistas']) ?></td>
                             <td class="text-end"><?= Html::encode($fila['edad_media']) ?></td>

@@ -19,7 +19,17 @@ class EtapaController extends Controller
             'pagination' => ['pageSize' => 15],
         ]);
 
-        return $this->render('index', ['dataProvider' => $dataProvider,]);
+        // Perfil de la vuelta (todas las etapas, no solo las de la página).
+        $perfil = Etapa::find()
+            ->select(['numetapa', 'kms', 'salida', 'llegada'])
+            ->orderBy(['numetapa' => SORT_ASC])
+            ->asArray()
+            ->all();
+
+        return $this->render('index', [
+            'dataProvider' => $dataProvider,
+            'perfil' => $perfil,
+        ]);
     }
 
     public function actionView($id)
@@ -39,7 +49,15 @@ class EtapaController extends Controller
             
         }
 
-        return $this->render('view', ['etapa' => $etapa]);
+        // Etapas de al lado, para poder pasar de una a otra.
+        $anterior = Etapa::find()->where(['<', 'numetapa', $etapa->numetapa])->max('numetapa');
+        $siguiente = Etapa::find()->where(['>', 'numetapa', $etapa->numetapa])->min('numetapa');
+
+        return $this->render('view', [
+            'etapa' => $etapa,
+            'anterior' => $anterior,
+            'siguiente' => $siguiente,
+        ]);
     }
 
 }

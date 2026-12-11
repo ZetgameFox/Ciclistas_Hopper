@@ -2,7 +2,7 @@
 
 return [
     // Nombre de la aplicación (se muestra en el layout y en el título de las páginas)
-    'appNombre' => 'Proyecto Ciclistas', // provisional: cambiar cuando el equipo decida el nombre
+    'appNombre' => 'spokr',
 
     // Administradores: no hay tabla de usuarios (el enunciado no deja crearla),
     // así que se guardan aquí. Uno por integrante del equipo.

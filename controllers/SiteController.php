@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\Ciclista;
 use app\models\Equipo;
 use app\models\Etapa;
+use app\models\Lleva;
 use app\models\LoginForm;
 use app\models\Puerto;
 use app\models\SeleccionEquipoForm;
@@ -73,13 +74,24 @@ class SiteController extends Controller
                     'ciclistas' => $equipo->getCiclistas()->where(['not in', 'dorsal', $params['dorsalesExcluidos']])->count(),
                     // Etapas ganadas por ciclistas del equipo: JOIN etapa-ciclista con la relación "ciclista"
                     'etapas' => Etapa::find()->joinWith('ciclista c', false)->where(['c.nomequipo' => $equipo->nomequipo])->count(),
+                    // Puertos ganados y días con maillot (filas de lleva), con el mismo JOIN por la relación "ciclista"
+                    'puertos' => Puerto::find()->joinWith('ciclista c', false)->where(['c.nomequipo' => $equipo->nomequipo])->count(),
+                    'maillots' => Lleva::find()->joinWith('ciclista c', false)->where(['c.nomequipo' => $equipo->nomequipo])->count(),
                 ];
             }
         }
 
+        // Perfil de la vuelta: kilómetros de cada etapa, en orden (Active Record, como arrays)
+        $perfil = Etapa::find()
+            ->select(['numetapa', 'kms', 'salida', 'llegada'])
+            ->orderBy('numetapa')
+            ->asArray()
+            ->all();
+
         return $this->render('index', [
             'indicadores' => $indicadores,
             'miEquipo' => $miEquipo,
+            'perfil' => $perfil,
         ]);
     }
 

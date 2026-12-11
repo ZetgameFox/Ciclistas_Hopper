@@ -20,37 +20,35 @@ $metricas = [
     'victorias'    => ['Etapas ganadas',    'entero',  true],
     'puertos'      => ['Puertos coronados', 'entero',  true],
     'maillots'     => ['Maillots llevados', 'entero',  true],
-    'premio_total' => ['Premio acumulado',  'entero',  true],
+    'premio_total' => ['Premio acumulado',  'millones', true],
 ];
 ?>
 
 <div class="comparador">
 
-    <h1><?= Html::encode($this->title) ?></h1>
-    <p>
-        Elige dos equipos distintos y compara sus cifras en la carrera.
-        Tambien puedes ver el
-        <?= Html::a('reparto completo de maillots y premios', ['/maillot/index']) ?>.
-    </p>
+    <?= $this->render('//layouts/_cabecera', [
+        'etiqueta' => 'Cara a cara',
+        'titulo' => $this->title,
+        'entradilla' => 'Elige dos equipos distintos y compara sus cifras en la carrera.',
+        'acciones' => Html::a('Reparto de maillots y premios →', ['/maillot/index'], ['class' => 'btn btn-outline-secondary btn-sm']),
+    ]) ?>
 
-    <div class="card mb-4">
-        <div class="card-body">
-            <?php $form = ActiveForm::begin(); ?>
-            <div class="row">
-                <div class="col-md-5">
-                    <?= $form->field($model, 'equipoA')
-                             ->dropDownList($equipos, ['prompt' => 'Elige un equipo']) ?>
-                </div>
-                <div class="col-md-5">
-                    <?= $form->field($model, 'equipoB')
-                             ->dropDownList($equipos, ['prompt' => 'Elige un equipo']) ?>
-                </div>
-                <div class="col-md-2 d-grid align-self-start mt-md-4 pt-md-2">
-                    <?= Html::submitButton('Comparar', ['class' => 'btn btn-dark']) ?>
-                </div>
+    <div class="caja-filtros">
+        <?php $form = ActiveForm::begin(); ?>
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <?= $form->field($model, 'equipoA', ['options' => ['class' => 'mb-0 campo-a']])
+                         ->dropDownList($equipos, ['prompt' => 'Elige un equipo']) ?>
             </div>
-            <?php ActiveForm::end(); ?>
+            <div class="col-md-5">
+                <?= $form->field($model, 'equipoB', ['options' => ['class' => 'mb-0 campo-b']])
+                         ->dropDownList($equipos, ['prompt' => 'Elige un equipo']) ?>
+            </div>
+            <div class="col-md-2 d-grid">
+                <?= Html::submitButton('Comparar', ['class' => 'btn btn-primary']) ?>
+            </div>
         </div>
+        <?php ActiveForm::end(); ?>
     </div>
 
     <?php if ($buscado && empty($datos)): ?>
@@ -62,62 +60,68 @@ $metricas = [
     <?php if (!empty($datos)):
         $a = $datos[$model->equipoA];
         $b = $datos[$model->equipoB];
+        $puntosA = 0;
+        $puntosB = 0;
     ?>
-    <div class="row">
-        <?php foreach ([[$a, $b], [$b, $a]] as [$equipo, $rival]): ?>
-        <div class="col-md-6 mb-3">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h2 class="h5 mb-0"><?= Html::encode($equipo['nomequipo']) ?></h2>
-                    <small class="text-secondary">
-                        Director: <?= Html::encode($equipo['director'] ?? 'sin director') ?>
-                    </small>
-                </div>
+    <section aria-label="Comparación de <?= Html::encode($a['nomequipo']) ?> y <?= Html::encode($b['nomequipo']) ?>">
 
-                <div class="card-body text-center">
-                    <div class="indicador-valor">
-                        <?= Yii::$app->formatter->asInteger($equipo['premio_total']) ?>
-                    </div>
-                    <div class="text-secondary">premio acumulado</div>
-                </div>
-
-                <table class="table table-striped table-hover mb-0">
-                    <caption class="visually-hidden">
-                        Cifras del equipo <?= Html::encode($equipo['nomequipo']) ?>
-                    </caption>
-                    <tbody>
-                    <?php foreach ($metricas as $campo => $metrica): ?>
-                        <?php [$etiqueta, $formato, $masEsMejor] = $metrica; ?>
-                        <tr>
-                            <th scope="row"><?= Html::encode($etiqueta) ?></th>
-                            <td class="text-end">
-                                <?php if ($equipo[$campo] === null): ?>
-                                    <span class="text-secondary">sin ciclistas</span>
-                                <?php else: ?>
-                                    <?php
-                                    $texto = $formato === 'decimal'
-                                        ? Yii::$app->formatter->asDecimal($equipo[$campo], 2)
-                                        : Yii::$app->formatter->asInteger($equipo[$campo]);
-
-                                    $gana = $masEsMejor
-                                         && $rival[$campo] !== null
-                                         && $equipo[$campo] > $rival[$campo];
-                                    ?>
-                                    <?php if ($gana): ?>
-                                        <strong><?= $texto ?></strong>
-                                    <?php else: ?>
-                                        <?= $texto ?>
-                                    <?php endif; ?>
-                                <?php endif; ?>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
+        <div class="duelo-cabecera" data-aparece>
+            <div class="lado a">
+                <b><?= Html::encode($a['nomequipo']) ?></b>
+                <span>Director: <?= Html::encode($a['director'] ?? 'sin director') ?></span>
+            </div>
+            <div class="vs">VS</div>
+            <div class="lado b">
+                <b><?= Html::encode($b['nomequipo']) ?></b>
+                <span>Director: <?= Html::encode($b['director'] ?? 'sin director') ?></span>
             </div>
         </div>
-        <?php endforeach; ?>
-    </div>
+
+        <div class="duelo" data-aparece>
+            <?php foreach ($metricas as $campo => $metrica): ?>
+                <?php
+                [$etiqueta, $formato, $masEsMejor] = $metrica;
+                $va = $a[$campo];
+                $vb = $b[$campo];
+                $max = max((float) $va, (float) $vb);
+                $texto = function ($valor) use ($formato) {
+                    if ($valor === null) {
+                        return '—';
+                    }
+                    if ($formato === 'millones') {
+                        return Yii::$app->formatter->asDecimal($valor / 1000000, 0) . ' M';
+                    }
+                    return $formato === 'decimal'
+                        ? Yii::$app->formatter->asDecimal($valor, 1)
+                        : Yii::$app->formatter->asInteger($valor);
+                };
+                $ganaA = $masEsMejor && $va !== null && $vb !== null && $va > $vb;
+                $ganaB = $masEsMejor && $va !== null && $vb !== null && $vb > $va;
+                $puntosA += $ganaA ? 1 : 0;
+                $puntosB += $ganaB ? 1 : 0;
+                ?>
+                <div class="duelo-fila<?= $masEsMejor ? '' : ' neutra' ?>">
+                    <span class="valor a<?= $ganaA ? ' gana-a' : '' ?>"><?= $texto($va) ?></span>
+                    <span class="pista a" aria-hidden="true"><span style="--valor: <?= $max > 0 ? round($va / $max * 100, 1) : 0 ?>%"></span></span>
+                    <span class="que"><?= Html::encode($etiqueta) ?></span>
+                    <span class="pista b" aria-hidden="true"><span style="--valor: <?= $max > 0 ? round($vb / $max * 100, 1) : 0 ?>%"></span></span>
+                    <span class="valor b<?= $ganaB ? ' gana-b' : '' ?>"><?= $texto($vb) ?></span>
+                </div>
+            <?php endforeach; ?>
+        </div>
+
+        <div class="veredicto" data-aparece>
+            <div class="marcador"><span class="a"><?= $puntosA ?></span> – <span class="b"><?= $puntosB ?></span></div>
+            <p>
+                <?php if ($puntosA === $puntosB): ?>
+                    <b>Empate.</b> Los dos equipos ganan en el mismo número de apartados.
+                <?php else: ?>
+                    <b><?= Html::encode($puntosA > $puntosB ? $a['nomequipo'] : $b['nomequipo']) ?></b> gana en más apartados
+                <?php endif; ?>
+                (cuentan etapas, puertos, maillots y premio; plantilla y edad no suman a nadie).
+            </p>
+        </div>
+    </section>
     <?php endif; ?>
 
 </div>

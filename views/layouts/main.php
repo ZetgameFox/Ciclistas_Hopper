@@ -8,14 +8,27 @@ use yii\bootstrap5\Breadcrumbs;
 use yii\bootstrap5\Html;
 use yii\bootstrap5\Nav;
 use yii\bootstrap5\NavBar;
+use yii\helpers\Url;
+use yii\web\View;
 
 AppAsset::register($this);
 
 $this->registerCsrfMetaTags();
 $this->registerMetaTag(['charset' => Yii::$app->charset], 'charset');
 $this->registerMetaTag(['name' => 'viewport', 'content' => 'width=device-width, initial-scale=1, shrink-to-fit=no']);
+$this->registerMetaTag(['name' => 'theme-color', 'content' => '#0A0A0A']);
+// Favicon: el icono de la rueda (SVG) y un .ico para navegadores antiguos
+$this->registerLinkTag(['rel' => 'icon', 'type' => 'image/svg+xml', 'href' => Url::to('@web/favicon.svg')]);
+$this->registerLinkTag(['rel' => 'alternate icon', 'href' => Url::to('@web/favicon.ico')]);
+// Marca <html> con la clase "js" antes de pintar: así las animaciones de entrada solo
+// esconden cosas si hay JavaScript (sin JS todo se ve normal)
+$this->registerJs("document.documentElement.classList.add('js');", View::POS_HEAD);
 
 $appNombre = Yii::$app->params['appNombre'];
+
+// Las páginas que ocupan todo el ancho (portada, login) lo piden con
+// $this->params['sinContenedor'] = true; el resto va dentro de .container
+$sinContenedor = !empty($this->params['sinContenedor']);
 
 // Menú de consulta (para todos). Nav marca solo el enlace de la página actual.
 $menu = [
@@ -36,7 +49,7 @@ $menu = [
     ]],
 ];
 
-// Menú de gestión: solo si el administrador ha iniciado sesión
+// Menú de gestión: solo si un administrador ha iniciado sesión
 if (!Yii::$app->user->isGuest) {
     $menu[] = ['label' => 'Gestión', 'items' => [
         ['label' => 'Portada de gestión', 'url' => ['/admin/default/index']],
@@ -51,68 +64,86 @@ if (!Yii::$app->user->isGuest) {
 ?>
 <?php $this->beginPage() ?>
 <!DOCTYPE html>
-<html lang="es" data-bs-theme="light" class="h-100">
+<html lang="es" data-bs-theme="dark" class="h-100">
 <head>
     <title><?= Html::encode($this->title ? $this->title . ' · ' . $appNombre : $appNombre) ?></title>
     <?php $this->head() ?>
 </head>
-<body class="d-flex flex-column h-100">
+<body class="d-flex flex-column h-100<?= Yii::$app->controller->route === 'site/index' ? ' es-portada' : '' ?><?= Yii::$app->controller->module->id === 'admin' ? ' zona-gestion' : '' ?>">
 <?php $this->beginBody() ?>
 
 <a class="visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
 
-<header>
+<header class="cabecera-fija">
     <?php
     NavBar::begin([
-        'brandLabel' => Html::encode($appNombre),  // aquí irá el logo
+        // Logo: la «o» de spokr es una rueda cuyos radios son barras de un gráfico
+        'brandLabel' => $this->render('_logo', ['color' => '#E2FF3D', 'alt' => $appNombre . ' · inicio']),
         'brandUrl' => Yii::$app->homeUrl,
-        'options' => ['class' => 'navbar navbar-expand-lg navbar-dark bg-dark'],
+        'options' => ['class' => 'navbar navbar-expand-lg cabecera'],
         'collapseOptions' => ['aria-label' => 'Menú principal'],
     ]);
 
     echo Nav::widget([
-        'options' => ['class' => 'navbar-nav me-auto'],
+        'options' => ['class' => 'navbar-nav mx-lg-auto'],
         'items' => $menu,
     ]);
 
     // Acceso o salida del administrador
+    echo '<div class="acciones d-flex">';
     if (Yii::$app->user->isGuest) {
-        echo Html::a('Acceso admin', ['/site/login'], ['class' => 'btn btn-outline-light btn-sm ms-lg-3 my-2 my-lg-0']);
+        echo Html::a('Acceso admin', ['/site/login'], ['class' => 'btn btn-outline-secondary btn-sm']);
     } else {
-        echo Html::beginForm(['/site/logout'], 'post', ['class' => 'ms-lg-3 my-2 my-lg-0'])
-            . Html::submitButton('Salir (' . Html::encode(Yii::$app->user->identity->usuario) . ')', ['class' => 'btn btn-outline-light btn-sm'])
+        echo Html::beginForm(['/site/logout'], 'post')
+            . Html::submitButton('Salir (' . Html::encode(Yii::$app->user->identity->usuario) . ')', ['class' => 'btn btn-outline-secondary btn-sm'])
             . Html::endForm();
     }
+    echo '</div>';
 
     NavBar::end();
     ?>
 </header>
 
-<main id="contenido" class="flex-shrink-0 py-4" tabindex="-1">
-    <div class="container">
-        <?php if (!empty($this->params['breadcrumbs'])): ?>
-            <?= Breadcrumbs::widget([
-                'links' => $this->params['breadcrumbs'],
-                'homeLink' => ['label' => 'Inicio', 'url' => Yii::$app->homeUrl],
-            ]) ?>
-        <?php endif ?>
-
-        <?php foreach (Yii::$app->session->getAllFlashes() as $tipo => $mensajes): ?>
-            <?php foreach ((array) $mensajes as $mensaje): ?>
-                <div class="alert alert-<?= $tipo === 'error' ? 'danger' : Html::encode($tipo) ?> alert-dismissible fade show" role="alert">
-                    <?= Html::encode($mensaje) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar el aviso"></button>
-                </div>
+<main id="contenido" class="flex-shrink-0" tabindex="-1">
+    <?php
+    // Avisos (flash) y migas: siempre dentro del ancho normal
+    $avisos = Yii::$app->session->getAllFlashes();
+    $migas = $this->params['breadcrumbs'] ?? [];
+    ?>
+    <?php if ($avisos || ($migas && !$sinContenedor)): ?>
+        <div class="container pt-4">
+            <?php if ($migas && !$sinContenedor): ?>
+                <?= Breadcrumbs::widget([
+                    'links' => $migas,
+                    'homeLink' => ['label' => 'Inicio', 'url' => Yii::$app->homeUrl],
+                ]) ?>
+            <?php endif ?>
+            <?php foreach ($avisos as $tipo => $mensajes): ?>
+                <?php foreach ((array) $mensajes as $mensaje): ?>
+                    <div class="alert alert-<?= $tipo === 'error' ? 'danger' : Html::encode($tipo) ?> alert-dismissible fade show" role="alert">
+                        <span><?= Html::encode($mensaje) ?></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar el aviso"></button>
+                    </div>
+                <?php endforeach ?>
             <?php endforeach ?>
-        <?php endforeach ?>
+        </div>
+    <?php endif ?>
 
+    <?php if ($sinContenedor): ?>
         <?= $content ?>
-    </div>
+    <?php else: ?>
+        <div class="container contenido<?= ($avisos || $migas) ? ' pt-2' : '' ?>">
+            <?= $content ?>
+        </div>
+    <?php endif ?>
 </main>
 
-<footer class="mt-auto py-3 bg-white border-top">
-    <div class="container d-flex justify-content-between flex-wrap gap-2 small text-secondary">
-        <span><?= Html::encode($appNombre) ?> · Equipo Hopper · 2º DAM Ceinmark</span>
+<footer class="pie mt-auto py-4">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <span class="d-flex align-items-center gap-3">
+            <?= $this->render('_logo', ['color' => '#F5F5F5', 'punto' => '#E2FF3D', 'clase' => 'logo-pie', 'alt' => $appNombre]) ?>
+            <span>Equipo Hopper · 2º DAM Ceinmark</span>
+        </span>
         <span>Datos: base de datos «ciclistas»</span>
     </div>
 </footer>

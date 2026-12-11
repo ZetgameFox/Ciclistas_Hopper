@@ -13,7 +13,7 @@ layout, selector de equipo, portada, login, módulo de gestión y CRUD de `lleva
 |---|---|
 | `config/db.php` | Conexión a la base `ciclistas` de Wamp |
 | `config/web.php` | URL limpias, español, usuario = `Administrador`, módulo `admin`, paginación con Bootstrap |
-| `config/params.php` | Nombre de la app, usuario y **hash** de la contraseña del admin, equipos y dorsales excluidos (PDM y 1000) |
+| `config/params.php` | Nombre de la app, los 5 administradores (usuario y **hash** de la contraseña de cada uno), equipos y dorsales excluidos (PDM y 1000) |
 | `models/Ciclista.php`, `Equipo.php`, `Etapa.php`, `Puerto.php`, `Maillot.php`, `Lleva.php` | Modelos de las 6 tablas con reglas y relaciones |
 | `models/Administrador.php` | El administrador sin tabla (implementa `IdentityInterface`) |
 | `models/LoginForm.php` | Formulario de acceso |
@@ -50,7 +50,7 @@ layout, selector de equipo, portada, login, módulo de gestión y CRUD de `lleva
 6. Abre `http://localhost/<carpeta-del-proyecto>/web/` y prueba:
    - La portada muestra 21 equipos, 100 ciclistas, 21 etapas, 3.520 km y 14 puertos.
    - Elegir un equipo en el menú: sale el aviso verde y su resumen en la portada.
-   - `Acceso admin` → usuario **admin**, contraseña **Hopper2026** → aparece el menú desplegable «Gestión».
+   - `Acceso admin` → usuario **marcelo** (o persona2…persona5), contraseña **Hopper2026** → aparece el menú desplegable «Gestión».
    - Gestión → Maillots por etapa: listar, filtrar, asignar, editar y borrar.
    - Una URL inventada muestra la página de error propia.
 7. Sube la rama y abre el *pull request* a `main`:
@@ -63,8 +63,8 @@ layout, selector de equipo, portada, login, módulo de gestión y CRUD de `lleva
 Los enlaces del menú a las pantallas de los demás (Mi equipo, Ranking...) darán «Esta página no existe»
 hasta que cada uno suba su parte. Es normal.
 
-**Contraseña del administrador:** cámbiala antes de entregar. Genera el hash nuevo con
-`php -r "echo password_hash('NuevaClave', PASSWORD_DEFAULT);"` y pégalo en `adminHash` de `config/params.php`.
+**Contraseñas de los administradores:** hay uno por integrante; cada uno cambia la suya antes de entregar. Genera el hash nuevo con
+`php -r "echo password_hash('NuevaClave', PASSWORD_DEFAULT);"` y pégalo en el `hash` de tu usuario, dentro de `administradores` en `config/params.php`.
 
 ## Lo que tiene que saber el resto del equipo
 

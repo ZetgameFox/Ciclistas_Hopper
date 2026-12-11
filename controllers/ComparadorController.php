@@ -19,8 +19,22 @@ class ComparadorController extends Controller
     {
         $model = new ComparadorForm();
         $datos = [];
+        $peticion = Yii::$app->request;
 
-        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+        if ($peticion->isPost) {
+            // Envio normal del formulario: se valida siempre, para que los
+            // campos vacios muestren su aviso de obligatorio.
+            $enviado = $model->load($peticion->post());
+        } else {
+            // Llegada desde un enlace de otra pantalla, por ejemplo el nombre
+            // de un equipo en la tabla de maillots. Se rellena el formulario
+            // y solo se compara si el enlace trae los dos equipos; si trae
+            // uno, se deja preparado y es el usuario quien elige el segundo.
+            $model->load($peticion->get());
+            $enviado = $model->equipoA !== null && $model->equipoB !== null;
+        }
+
+        if ($enviado && $model->validate()) {
             $datos = $this->comparar($model->equipoA, $model->equipoB);
         }
 
@@ -28,7 +42,7 @@ class ComparadorController extends Controller
             'model'   => $model,
             'equipos' => ComparadorForm::listaEquipos(),
             'datos'   => $datos,
-            'buscado' => Yii::$app->request->isPost && !$model->hasErrors(),
+            'buscado' => $enviado && !$model->hasErrors(),
         ]);
     }
 

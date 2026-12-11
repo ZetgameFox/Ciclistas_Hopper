@@ -34,10 +34,17 @@ $formato = Yii::$app->formatter;
                     (<?= $formato->asInteger($totalEquipos) ?> por equipos).
                 </p>
             <?php endif; ?>
+            <p class="mt-3 mb-0">
+                <?= Html::a('Comparar dos equipos cara a cara', ['/comparador/index'],
+                        ['class' => 'btn btn-outline-dark btn-sm']) ?>
+            </p>
         </div>
     </div>
 
     <h2 class="h4">Por equipo</h2>
+    <p class="text-secondary">
+        Pulsa el nombre de un equipo para llevarlo al comparador.
+    </p>
 
     <?php if (empty($porEquipo)): ?>
         <div class="vacio">No hay equipos registrados.</div>
@@ -56,7 +63,13 @@ $formato = Yii::$app->formatter;
             <tbody>
             <?php foreach ($porEquipo as $fila): ?>
                 <tr<?= $fila['premio_total'] == 0 ? ' class="text-secondary"' : '' ?>>
-                    <th scope="row"><?= Html::encode($fila['nomequipo']) ?></th>
+                    <th scope="row">
+                        <?= Html::a(
+                            Html::encode($fila['nomequipo']),
+                            ['/comparador/index', 'ComparadorForm' => ['equipoA' => $fila['nomequipo']]],
+                            ['title' => 'Comparar ' . $fila['nomequipo'] . ' con otro equipo']
+                        ) ?>
+                    </th>
                     <td class="text-end"><?= $formato->asInteger($fila['maillots']) ?></td>
                     <td class="text-end"><?= $formato->asInteger($fila['etapas_distintas']) ?></td>
                     <td class="text-end">

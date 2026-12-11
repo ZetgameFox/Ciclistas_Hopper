@@ -27,7 +27,11 @@ $metricas = [
 <div class="comparador">
 
     <h1><?= Html::encode($this->title) ?></h1>
-    <p>Elige dos equipos distintos y compara sus cifras en la carrera.</p>
+    <p>
+        Elige dos equipos distintos y compara sus cifras en la carrera.
+        Tambien puedes ver el
+        <?= Html::a('reparto completo de maillots y premios', ['/maillot/index']) ?>.
+    </p>
 
     <div class="card mb-4">
         <div class="card-body">

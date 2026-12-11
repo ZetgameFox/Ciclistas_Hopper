@@ -5,7 +5,7 @@ $db = require __DIR__ . '/db.php';
 
 $config = [
     'id' => 'proyecto-ciclistas',
-    'name' => 'Proyecto Ciclistas',
+    'name' => 'spokr',
     'language' => 'es-ES',
     'sourceLanguage' => 'es-ES',
     'timeZone' => 'Europe/Madrid',
@@ -39,6 +39,10 @@ $config = [
             'identityClass' => \app\models\Administrador::class,
             'enableAutoLogin' => false,
             'loginUrl' => ['site/login'],
+        ],
+        'assetManager' => [
+            // Añade ?v=fecha a los CSS/JS: al cambiar site.css el navegador descarga el nuevo
+            'appendTimestamp' => true,
         ],
         'errorHandler' => [
             'errorAction' => 'site/error',

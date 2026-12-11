@@ -3,9 +3,8 @@
 Archivos de la base de la aplicación: configuración, modelos, administrador sin tabla,
 layout, selector de equipo, portada, login, módulo de gestión y CRUD de `lleva`.
 
-**Todavía sin identidad visual:** se usa el aspecto por defecto de Bootstrap 5 y el nombre provisional
-«Proyecto Ciclistas». Cuando el equipo decida nombre, logo, colores y fuentes, ver el apartado
-«Cuando tengamos la identidad visual» al final.
+**Identidad visual aplicada:** la app se llama **spokr** (fondo negro, acento lima). Ver el apartado
+«Identidad visual (spokr)» al final.
 
 ## Qué hay en cada archivo
 
@@ -19,7 +18,7 @@ layout, selector de equipo, portada, login, módulo de gestión y CRUD de `lleva
 | `models/LoginForm.php` | Formulario de acceso |
 | `models/SeleccionEquipoForm.php` | Valida el equipo elegido antes de guardarlo en sesión |
 | `assets/AppAsset.php` | CSS y JS que carga el layout (sin el `color-mode.js` de la plantilla) |
-| `web/css/site.css` | Estilos propios: de momento casi vacío, preparado para la identidad visual |
+| `web/css/site.css` | Estilos propios de spokr: fuentes, paleta y ajustes de Bootstrap en modo oscuro |
 | `web/.htaccess` | Necesario para las URL limpias |
 | `views/layouts/main.php` | Plantilla común: barra de navegación con menús desplegables, acceso admin, avisos, migas y pie |
 | `widgets/SelectorEquipo.php` + `widgets/views/selector.php` | Desplegable de equipos para la página Equipos (la consulta va en la clase, la vista solo pinta) |
@@ -92,21 +91,25 @@ hasta que cada uno suba su parte. Es normal.
   Así, cuando cambiemos la identidad en `site.css`, todas las pantallas cambian a la vez.
   Para «sin resultados» hay una clase propia: `vacio`.
 
-## Cuando tengamos la identidad visual
+## Identidad visual (spokr)
 
-Solo hay que tocar estos archivos:
+Ya está aplicada. Si hay que cambiar algo, solo se tocan estos archivos:
 
 | Qué | Dónde |
 |---|---|
 | Nombre | `config/params.php` → `appNombre` (y `name` en `config/web.php`) |
-| Logo | Guardarlo en `web/img/logo.svg` y ponerlo en `brandLabel` de `views/layouts/main.php` |
-| Favicon | `web/favicon.svg` (o `.ico`) y una línea `registerLinkTag` en el layout |
-| Colores | Variables de `:root` en `web/css/site.css` |
-| Fuentes | Descargarlas en `web/fonts/` y declararlas con `@font-face` en `site.css` (nada enlazado a internet) |
-| Iconos | `web/img/iconos/` |
-| Composición del menú | `views/layouts/main.php` (por ejemplo, pasar de barra superior a menú lateral) |
+| Logo | `web/img/spokr-lima.svg` (cabecera), `spokr-negro.svg` (login), `spokr-blanco.svg` (pie) |
+| Favicon | `web/favicon.svg` y `web/favicon.ico` (los enlaza el layout) |
+| Colores | Variables de `:root` al principio de `web/css/site.css` (lima `#E2FF3D` sobre negro `#0A0A0A`) |
+| Fuentes | `web/fonts/` (Plus Jakarta Sans y JetBrains Mono, licencia OFL), declaradas con `@font-face` en `site.css` |
+| Modo oscuro | `data-bs-theme="dark"` en `views/layouts/main.php`: Bootstrap ya pinta en oscuro |
+| Páginas a todo el ancho | En la vista: `$this->params['sinContenedor'] = true;` (lo usan la portada y el login) |
+
+**Para el resto del equipo:** usad las clases normales de Bootstrap. `btn-dark` / `btn-primary` salen en lima
+(acción principal), `btn-outline-secondary` sale con borde (acción secundaria), las tablas y tarjetas ya salen
+oscuras. Sobre el lima el texto va siempre en negro.
 
 ## Lo que queda de tu parte
 
-- Identidad visual: decidirla en equipo y aplicarla en los archivos de arriba.
+- Identidad visual: hecha (spokr).
 - Documentación: portada, índice, 1.1 (finalidad), 1.2 (público), 1.4 (identidad visual) y montar el PDF final.

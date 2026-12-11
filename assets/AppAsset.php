@@ -12,7 +12,7 @@ use yii\web\YiiAsset;
  *
  * Se ha quitado js/color-mode.js de la plantilla: activaba el modo oscuro
  * de Bootstrap si el sistema estaba en oscuro y rompía nuestra paleta.
- * Las fuentes (Inter y Space Grotesk) están en web/fonts y se cargan desde site.css.
+ * Las fuentes (Plus Jakarta Sans y JetBrains Mono) están en web/fonts y se cargan desde site.css.
  */
 class AppAsset extends AssetBundle
 {

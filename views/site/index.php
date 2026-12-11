@@ -8,11 +8,12 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 
 $this->title = 'Inicio';
+$this->params['sinContenedor'] = true;   // la portada usa todo el ancho
 $f = Yii::$app->formatter;
 
 // Accesos a las funcionalidades: [título, descripción, ruta]
 $accesos = [
-    ['Equipos', 'Elige tu equipo y mira su plantilla, victorias, puertos, días de maillot y ciclistas sin rendimiento.', 'equipo/panel'],
+    ['Equipos', 'Elige tu equipo y mira su plantilla, victorias, puertos y maillots.', 'equipo/panel'],
     ['Ranking de equipos', 'Todos los equipos ordenados por victorias, puertos, maillots o edad.', 'equipo/ranking'],
     ['Comparador', 'Tu equipo contra un rival, cara a cara.', 'comparador/index'],
     ['Maillots', 'Quién llevó cada maillot y cuánto vale en premios.', 'maillot/index'],
@@ -22,64 +23,96 @@ $accesos = [
     ['Puertos', 'Puertos por categoría, altura y pendiente.', 'puerto/index'],
 ];
 $cifras = [
-    ['Equipos', $indicadores['equipos'], 'con ciclistas'],
-    ['Ciclistas', $indicadores['ciclistas'], 'inscritos'],
-    ['Etapas', $indicadores['etapas'], 'de la vuelta'],
-    ['Kilómetros', $indicadores['kms'], 'en total'],
-    ['Puertos', $indicadores['puertos'], 'puntuables'],
+    [$indicadores['etapas'], 'etapas'],
+    [$indicadores['kms'], 'kilómetros'],
+    [$indicadores['puertos'], 'puertos'],
+    [$indicadores['equipos'], 'equipos con ciclistas'],
+    [$indicadores['ciclistas'], 'ciclistas'],
 ];
 ?>
-<div class="row g-4 align-items-stretch mb-4">
-    <div class="col-lg-8">
-        <div class="p-4 bg-dark text-white rounded-3 h-100">
-            <p class="text-uppercase small fw-semibold text-warning mb-1">Panel del director</p>
-            <h1 class="mb-2"><?= Html::encode(Yii::$app->params['appNombre']) ?></h1>
-            <p class="mb-0 text-white-50">Consulta tu plantilla, compárate con los rivales y busca fichajes con los datos de las 21 etapas de la vuelta.</p>
-        </div>
-    </div>
-    <div class="col-lg-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <p class="text-uppercase small text-secondary mb-1">Tu equipo</p>
-                <?php if ($miEquipo !== null): ?>
-                    <h2 class="h4"><?= Html::encode($miEquipo['nombre']) ?></h2>
-                    <p class="mb-1 text-secondary">Director: <?= Html::encode($miEquipo['director'] ?? '—') ?></p>
-                    <p class="mb-2"><?= $miEquipo['ciclistas'] ?> ciclistas · <?= $miEquipo['etapas'] ?> etapas ganadas</p>
-                    <?= Html::a('Ver en Equipos', ['/equipo/panel'], ['class' => 'btn btn-dark btn-sm']) ?>
-                <?php else: ?>
-                    <h2 class="h4">Sin elegir</h2>
-                    <p class="mb-2 text-secondary">Elige tu equipo en la página Equipos para ver sus datos.</p>
-                    <?= Html::a('Ir a Equipos', ['/equipo/panel'], ['class' => 'btn btn-dark btn-sm']) ?>
-                <?php endif ?>
+<section class="portada-hero">
+    <div class="container py-5">
+        <div class="row g-5 align-items-center py-lg-4">
+            <div class="col-lg-7">
+                <span class="etiqueta-caja">Panel del director</span>
+                <h1>Dirige con datos.<br><span>Gana con cabeza.</span></h1>
+                <p class="entradilla mb-4">Elige tu equipo y estudia la carrera: etapas, puertos, maillots y rivales. Y antes de fichar, simúlalo.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <?= Html::a('Ver mi equipo →', ['/equipo/panel'], ['class' => 'btn btn-dark btn-lg']) ?>
+                    <?= Html::a('Comparar rivales', ['/comparador/index'], ['class' => 'btn btn-outline-secondary btn-lg']) ?>
+                </div>
             </div>
-        </div>
-    </div>
-</div>
 
-<section aria-label="Datos de la vuelta" class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3 mb-4">
-    <?php foreach ($cifras as [$etiqueta, $valor, $nota]): ?>
-        <div class="col">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="small text-secondary"><?= $etiqueta ?></div>
-                    <div class="indicador-valor my-1"><?= $f->asInteger($valor) ?></div>
-                    <div class="small text-secondary"><?= $nota ?></div>
+            <div class="col-lg-5">
+                <div class="tarjeta-equipo">
+                    <div class="cabeza">
+                        <span><span class="cuadro" aria-hidden="true"></span>Tu equipo</span>
+                        <?php if ($miEquipo !== null): ?>
+                            <span class="chapa"><?= $miEquipo['etapas'] ?>/<?= $indicadores['etapas'] ?> etapas</span>
+                        <?php endif ?>
+                    </div>
+                    <?php if ($miEquipo !== null): ?>
+                        <div class="cuerpo">
+                            <div class="etiqueta mb-2">Director: <?= Html::encode($miEquipo['director'] ?? '—') ?></div>
+                            <div class="nombre"><?= Html::encode($miEquipo['nombre']) ?></div>
+                        </div>
+                        <div class="datos">
+                            <div><small>Ciclistas</small><strong><?= $miEquipo['ciclistas'] ?></strong></div>
+                            <div><small>Puertos ganados</small><strong><?= $miEquipo['puertos'] ?></strong></div>
+                            <div><small>Maillots llevados</small><strong><?= $miEquipo['maillots'] ?></strong></div>
+                        </div>
+                        <div class="cuerpo pt-0 pb-4">
+                            <?= Html::a('Ver el panel completo', ['/equipo/panel'], ['class' => 'btn btn-outline-secondary btn-sm']) ?>
+                        </div>
+                        <?php if ($miEquipo['etapas'] > 0): ?>
+                            <div class="pegatina"><?= $miEquipo['etapas'] ?> etapa<?= $miEquipo['etapas'] > 1 ? 's' : '' ?><br><b>ganada<?= $miEquipo['etapas'] > 1 ? 's' : '' ?></b></div>
+                        <?php endif ?>
+                    <?php else: ?>
+                        <div class="cuerpo">
+                            <div class="nombre mb-3">Sin elegir</div>
+                            <p class="text-secondary mb-4">Elige tu equipo en la página Equipos y aquí verás su resumen: ciclistas, etapas, puertos y maillots.</p>
+                            <?= Html::a('Elegir equipo', ['/equipo/panel'], ['class' => 'btn btn-dark']) ?>
+                        </div>
+                    <?php endif ?>
                 </div>
             </div>
         </div>
-    <?php endforeach ?>
+    </div>
 </section>
 
-<h2 class="h4 mb-3">¿Qué quieres consultar?</h2>
-<div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
-    <?php foreach ($accesos as [$titulo, $texto, $destino]): ?>
-        <div class="col">
-            <a class="card h-100 text-decoration-none text-reset" href="<?= Url::to(['/' . $destino]) ?>">
-                <div class="card-body">
-                    <h3 class="h6 card-title"><?= Html::encode($titulo) ?></h3>
-                    <p class="card-text small text-secondary mb-0"><?= Html::encode($texto) ?></p>
+<section class="banda-papel" aria-label="La carrera en cifras">
+    <div class="container py-5">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-3">
+                <div class="etiqueta">La carrera en cifras</div>
+                <h2 class="mt-2 mb-0">Tres semanas.<br>Un solo panel.</h2>
+            </div>
+            <div class="col-lg-9">
+                <div class="cifras">
+                    <?php foreach ($cifras as [$valor, $nombre]): ?>
+                        <div>
+                            <div class="valor"><?= $f->asInteger($valor) ?></div>
+                            <div class="nombre"><?= Html::encode($nombre) ?></div>
+                        </div>
+                    <?php endforeach ?>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5" aria-labelledby="titulo-accesos">
+    <div class="etiqueta">Qué quieres consultar</div>
+    <h2 id="titulo-accesos" class="mt-2 mb-4">Todo lo que necesita un director.</h2>
+    <nav class="accesos" aria-label="Accesos a las pantallas">
+        <?php foreach ($accesos as $i => [$titulo, $texto, $destino]): ?>
+            <a href="<?= Url::to(['/' . $destino]) ?>">
+                <span class="num"><?= sprintf('%02d', $i + 1) ?></span>
+                <div>
+                    <h3><?= Html::encode($titulo) ?></h3>
+                    <p><?= Html::encode($texto) ?></p>
                 </div>
             </a>
-        </div>
-    <?php endforeach ?>
-</div>
+        <?php endforeach ?>
+    </nav>
+</section>

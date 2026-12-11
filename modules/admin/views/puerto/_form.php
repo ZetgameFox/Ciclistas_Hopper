@@ -8,7 +8,7 @@ use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 ?>
 
-<div class="puerto-form">
+<div class="card puerto-form" style="max-width: 640px"><div class="card-body">
     <?php $form = ActiveForm::begin() ?>
 
     <?= $form->errorSummary($model) ?>
@@ -42,13 +42,10 @@ use yii\widgets\ActiveForm;
         ['prompt' => 'Sin ganador asignado'],
     ) ?>
 
-    <div class="form-group">
-        <?= Html::submitButton(
-            $model->isNewRecord ? 'Crear' : 'Guardar',
-            ['class' => 'btn btn-success'],
-        ) ?>
-        <?= Html::a('Cancelar', ['index'], ['class' => 'btn btn-secondary']) ?>
+    <div class="d-flex gap-2 mt-3">
+        <?= Html::submitButton('Guardar', ['class' => 'btn btn-dark px-4']) ?>
+        <?= Html::a('Cancelar', ['index'], ['class' => 'btn btn-link']) ?>
     </div>
 
     <?php ActiveForm::end() ?>
-</div>
+</div></div>

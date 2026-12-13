@@ -1,12 +1,17 @@
 <?php
 
-// Conexión a la base de datos "ciclistas" del MySQL de WampServer.
-// Si vuestro MySQL tiene contraseña, ponedla en 'password'.
-// Si usáis MariaDB (puerto 3307), cambiad el dsn a: mysql:host=localhost;port=3307;dbname=ciclistas
+// Por defecto usa el MySQL local de WampServer. Docker Compose define estas
+// variables para conectar con su servicio MariaDB sin editar este archivo.
+$host = getenv('DB_HOST') ?: 'localhost';
+$port = getenv('DB_PORT') ?: '3306';
+$name = getenv('DB_NAME') ?: 'ciclistas';
+$user = getenv('DB_USER') ?: 'root';
+$password = getenv('DB_PASSWORD');
+
 return [
     'class' => \yii\db\Connection::class,
-    'dsn' => 'mysql:host=localhost;dbname=ciclistas',
-    'username' => 'root',
-    'password' => '',
+    'dsn' => "mysql:host={$host};port={$port};dbname={$name}",
+    'username' => $user,
+    'password' => $password === false ? '' : $password,
     'charset' => 'utf8',
 ];

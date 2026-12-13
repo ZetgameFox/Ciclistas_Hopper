@@ -9,6 +9,19 @@ $this->title = $ciclista->nombre;
 $this->params['breadcrumbs'][] = ['label' => 'Ciclistas', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 $formato = Yii::$app->formatter;
+
+// Maillots agrupados por tipo (solo se ordena lo que ya trae el controlador).
+$porMaillot = [];
+foreach ($ciclista->llevas as $lleva) {
+    $codigo = $lleva->código;
+    if (!isset($porMaillot[$codigo])) {
+        $porMaillot[$codigo] = ['tipo' => $lleva->maillot?->tipo ?? $codigo, 'etapas' => [], 'premio' => 0];
+    }
+    $porMaillot[$codigo]['etapas'][] = $lleva->numetapa;
+    $porMaillot[$codigo]['premio'] += (int) ($lleva->maillot?->premio ?? 0);
+}
+uasort($porMaillot, fn($a, $b) => count($b['etapas']) <=> count($a['etapas']));
+$premioTotal = array_sum(array_column($porMaillot, 'premio'));
 ?>
 
 <div class="ciclista-view">
@@ -57,7 +70,7 @@ $formato = Yii::$app->formatter;
                     <ul class="lista-filas">
                         <?php foreach ($ciclista->puertos as $puerto): ?>
                             <li>
-                                <span class="chapa chapa-<?= Html::encode($puerto->categoria) ?>"><?= Html::encode($puerto->categoria) ?></span>
+                                <span class="chapa chapa-<?= Html::encode($puerto->categoria) ?>"><?= $puerto->categoria === 'E' ? 'ESP' : Html::encode($puerto->categoria) . '.ª' ?></span>
                                 <span class="principal">
                                     <b><?= Html::a(Html::encode($puerto->nompuerto), ['/etapa/view', 'id' => $puerto->numetapa]) ?></b>
                                     <span><?= $formato->asInteger($puerto->altura) ?> m · etapa <?= Html::encode($puerto->numetapa) ?></span>
@@ -73,20 +86,28 @@ $formato = Yii::$app->formatter;
     <section class="bloque" aria-labelledby="titulo-maillots-ciclista">
         <div class="bloque-titulo">
             <h2 id="titulo-maillots-ciclista">Maillots llevados</h2>
-            <p><?= count($ciclista->llevas) ?> asignaciones</p>
+            <?php if ($porMaillot !== []): ?>
+                <p><?= count($ciclista->llevas) ?> veces · <?= $formato->asInteger($premioTotal) ?> en premios</p>
+            <?php endif; ?>
         </div>
-        <?php if ($ciclista->llevas === []): ?>
+        <?php if ($porMaillot === []): ?>
             <p class="vacio">No ha llevado ningún maillot en esta carrera.</p>
         <?php else: ?>
             <div class="panel-caja">
                 <ul class="lista-filas">
-                    <?php foreach ($ciclista->llevas as $lleva): ?>
-                        <li>
-                            <span class="chapa"><?= Html::encode($lleva->código) ?></span>
+                    <?php foreach ($porMaillot as $codigo => $grupo): ?>
+                        <li class="align-items-start">
+                            <span class="punto-maillot muestra-<?= Html::encode($codigo) ?> mt-1" aria-hidden="true"></span>
                             <span class="principal">
-                                <b><?= Html::encode($lleva->maillot?->tipo ?? $lleva->código) ?></b>
-                                <span><?= Html::a('Etapa ' . Html::encode($lleva->numetapa), ['/etapa/view', 'id' => $lleva->numetapa]) ?> · premio <?= $formato->asInteger($lleva->maillot?->premio ?? 0) ?></span>
+                                <b><?= Html::encode($grupo['tipo']) ?></b>
+                                <span><?= count($grupo['etapas']) ?> <?= count($grupo['etapas']) === 1 ? 'etapa' : 'etapas' ?> · <?= $formato->asInteger($grupo['premio']) ?> en premios</span>
+                                <span class="etapas-chapas">
+                                    <?php foreach ($grupo['etapas'] as $numero): ?>
+                                        <?= Html::a(Html::encode($numero), ['/etapa/view', 'id' => $numero], ['class' => 'chapa', 'title' => 'Etapa ' . $numero]) ?>
+                                    <?php endforeach; ?>
+                                </span>
                             </span>
+                            <span class="chapa"><?= Html::encode($codigo) ?></span>
                         </li>
                     <?php endforeach; ?>
                 </ul>

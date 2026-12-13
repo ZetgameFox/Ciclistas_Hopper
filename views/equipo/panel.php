@@ -14,8 +14,8 @@ use yii\helpers\Html;
 
 $this->title = 'Equipos';
 
-/** Ruta a la ficha del ciclista (ajustar a la del compañero que la haga). */
-$rutaCiclista = fn(array $fila) => ['ciclista/view', 'dorsal' => $fila['dorsal']];
+/** Ruta a la ficha pública del ciclista. */
+$rutaCiclista = fn(array $fila) => ['/ciclista/view', 'id' => $fila['dorsal']];
 ?>
 <div class="equipo-panel">
 

@@ -737,6 +737,23 @@ hr { border-color: var(--app-borde); opacity: 1; }
 /* Desplegables hechos con form-control (ActiveForm de yii\widgets): misma flecha que form-select */
 select.form-control { appearance: none; padding-right: 2.25rem; background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right .75rem center; background-size: 16px 12px; }
 
+.filtro-casilla .form-check { display: flex; align-items: center; gap: .6rem; margin: 0; padding: 0 .9rem; min-height: calc(1.5em + 1.25rem + 2px); border: 1px solid var(--app-borde-fuerte); border-radius: 2px; background: var(--app-fondo); }
+.filtro-casilla .form-check .form-check-input { float: none; margin: 0; flex: none; }
+.filtro-casilla .form-check-label { white-space: nowrap; }
+.filtro-casilla .form-check:has(:checked) { border-color: var(--app-acento); }
+
+/* Simulador de fichajes: cambio antes → después */
+.cambio { display: inline-block; font-family: var(--app-mono); font-size: .78rem; font-weight: 700; padding: .15rem .45rem; border-radius: 2px; white-space: nowrap; }
+.cambio-sube { background: var(--app-acento); color: var(--app-sobre-acento); }
+.cambio-baja { background: rgba(255, 92, 92, .15); color: #FF7A7A; }
+.cambio-neutro { background: #262626; color: #D4D4D4; }
+.cambio-igual { color: #737373; }
+
+/* Ficha del ciclista: etapas de cada maillot */
+.etapas-chapas { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .5rem; }
+.etapas-chapas .chapa { text-decoration: none; min-width: 2rem; }
+.etapas-chapas .chapa:hover { border-color: var(--app-acento); color: var(--app-acento); }
+
 /* Gestión: una etiqueta encima del título de todas sus páginas */
 .zona-gestion .contenido h1::before { content: 'GESTIÓN'; display: block; font-family: var(--app-mono); font-size: .75rem; font-weight: 700; letter-spacing: .08em; color: var(--app-acento); margin-bottom: .6rem; }
 .zona-gestion .contenido h1 { font-size: clamp(2rem, 1.5rem + 1.8vw, 2.8rem); letter-spacing: -.03em; margin-bottom: .6rem; }

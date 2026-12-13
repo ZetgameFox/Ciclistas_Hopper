@@ -36,8 +36,13 @@ $this->params['breadcrumbs'][] = $this->title;
             <div class="col-6 col-md-2 col-lg-2">
                 <?= $form->field($filtros, 'edadMax')->input('number', ['min' => 16, 'max' => 60]) ?>
             </div>
-            <div class="col-lg-2">
-                <?= $form->field($filtros, 'soloGanadores')->checkbox(['value' => '1', 'uncheck' => '0']) ?>
+            <div class="col-lg-2 filtro-casilla">
+                <span class="form-label d-block">Resultados</span>
+                <?= $form->field($filtros, 'soloGanadores', ['options' => ['class' => 'mb-0']])->checkbox([
+                    'value' => '1',
+                    'uncheck' => '0',
+                    'title' => 'Solo ciclistas con victorias de etapa o de puerto',
+                ])->label('Solo ganadores') ?>
             </div>
         </div>
         <div class="d-flex gap-2 mt-3">

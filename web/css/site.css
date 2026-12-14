@@ -754,6 +754,12 @@ select.form-control { appearance: none; padding-right: 2.25rem; background-image
 .etapas-chapas .chapa { text-decoration: none; min-width: 2rem; }
 .etapas-chapas .chapa:hover { border-color: var(--app-acento); color: var(--app-acento); }
 
+.acciones .quien { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; font-size: .85rem; font-weight: 600; }
+.acciones .quien small { font-family: var(--app-mono); font-size: .66rem; font-weight: 700; letter-spacing: .05em; color: var(--app-acento); text-transform: uppercase; }
+.tipos-acceso { list-style: none; padding: 0; margin: 1.75rem 0 1rem; display: grid; gap: .6rem; font-size: .88rem; color: var(--app-texto-2); }
+.tipos-acceso li { border-left: 2px solid var(--app-acento); padding-left: .75rem; }
+.tipos-acceso b { color: var(--app-texto); }
+
 /* Gestión: una etiqueta encima del título de todas sus páginas */
 .zona-gestion .contenido h1::before { content: 'GESTIÓN'; display: block; font-family: var(--app-mono); font-size: .75rem; font-weight: 700; letter-spacing: .08em; color: var(--app-acento); margin-bottom: .6rem; }
 .zona-gestion .contenido h1 { font-size: clamp(2rem, 1.5rem + 1.8vw, 2.8rem); letter-spacing: -.03em; margin-bottom: .6rem; }

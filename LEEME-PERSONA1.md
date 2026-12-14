@@ -11,10 +11,10 @@ layout, selector de equipo, portada, login, módulo de gestión y CRUD de `lleva
 | Archivo | Para qué sirve |
 |---|---|
 | `config/db.php` | Conexión a la base `ciclistas` de Wamp |
-| `config/web.php` | URL limpias, español, usuario = `Administrador`, módulo `admin`, paginación con Bootstrap |
-| `config/params.php` | Nombre de la app, los 5 administradores (usuario y **hash** de la contraseña de cada uno), equipos y dorsales excluidos (PDM y 1000) |
+| `config/web.php` | URL limpias, español, usuario = `Usuario`, módulo `admin`, paginación con Bootstrap |
+| `config/params.php` | Nombre de la app, los 5 administradores (usuario y **hash** de la contraseña de cada uno), la contraseña común de los directores, equipos y dorsales excluidos (PDM y 1000) |
 | `models/Ciclista.php`, `Equipo.php`, `Etapa.php`, `Puerto.php`, `Maillot.php`, `Lleva.php` | Modelos de las 6 tablas con reglas y relaciones |
-| `models/Administrador.php` | El administrador sin tabla (implementa `IdentityInterface`) |
+| `models/Usuario.php` | Quien inicia sesión (implementa `IdentityInterface`): administradores de `params.php` y directores de la tabla `equipo` (Active Record) |
 | `models/LoginForm.php` | Formulario de acceso |
 | `models/SeleccionEquipoForm.php` | Valida el equipo elegido antes de guardarlo en sesión |
 | `assets/AppAsset.php` | CSS y JS que carga el layout (sin el `color-mode.js` de la plantilla) |
@@ -61,6 +61,15 @@ layout, selector de equipo, portada, login, módulo de gestión y CRUD de `lleva
 
 Los enlaces del menú a las pantallas de los demás (Mi equipo, Ranking...) darán «Esta página no existe»
 hasta que cada uno suba su parte. Es normal.
+
+**Dos tipos de usuario, un solo login:**
+
+| Quién | Usuario | Contraseña | Qué puede hacer |
+|---|---|---|---|
+| Director de equipo | Su nombre tal como está en la tabla `equipo` (p. ej. `Miguel Echevarria`) | `Director2026` (común, en `params.php`) | Entra con su equipo ya elegido. **No** ve Gestión (si escribe `/admin` le sale error 403) |
+| Administrador | `Marcelo`, `Pablo`, `Pedro`, `Marcos`, `Esteban` | `Hopper2026` (cada uno la suya) | Todo, incluida Gestión |
+
+El director de PDM no puede entrar porque PDM está en `equiposExcluidos` (no tiene ciclistas).
 
 **Contraseñas de los administradores:** hay uno por integrante; cada uno cambia la suya antes de entregar. Genera el hash nuevo con
 `php -r "echo password_hash('NuevaClave', PASSWORD_DEFAULT);"` y pégalo en el `hash` de tu usuario, dentro de `administradores` en `config/params.php`.

@@ -35,8 +35,8 @@ $config = [
             'class' => \yii\caching\FileCache::class,
         ],
         'user' => [
-            // El administrador no está en una tabla: lo busca la clase Administrador en params.php
-            'identityClass' => \app\models\Administrador::class,
+            // Administradores (params.php) y directores (tabla equipo): ver models/Usuario.php
+            'identityClass' => \app\models\Usuario::class,
             'enableAutoLogin' => false,
             'loginUrl' => ['site/login'],
         ],

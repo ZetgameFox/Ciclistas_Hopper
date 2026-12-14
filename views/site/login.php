@@ -6,7 +6,7 @@
 use yii\bootstrap5\ActiveForm;
 use yii\helpers\Html;
 
-$this->title = 'Acceso de administrador';
+$this->title = 'Acceder';
 $this->params['sinContenedor'] = true;   // pantalla partida a todo el ancho
 ?>
 <div class="acceso">
@@ -17,13 +17,13 @@ $this->params['sinContenedor'] = true;   // pantalla partida a todo el ancho
         </svg>
         <div class="position-relative">
             <?= $this->render('//layouts/_logo', ['color' => '#0A0A0A', 'clase' => 'logo-acceso', 'alt' => Yii::$app->params['appNombre']]) ?>
-            <p>La zona de gestión: equipos, ciclistas, etapas, puertos y maillots.</p>
+            <p>Directores: vuestro equipo nada más entrar. Administradores: la zona de gestión.</p>
         </div>
     </section>
 
     <section class="acceso-formulario" data-aparece>
         <?php $form = ActiveForm::begin(['id' => 'formulario-login']); ?>
-            <div class="etiqueta">Acceso admin</div>
+            <div class="etiqueta">Acceso</div>
             <h1 class="mt-2 mb-4">Inicia sesión</h1>
 
             <?= $form->field($model, 'usuario')->textInput(['autofocus' => true, 'autocomplete' => 'username']) ?>
@@ -32,7 +32,11 @@ $this->params['sinContenedor'] = true;   // pantalla partida a todo el ancho
             <div class="d-grid mt-4">
                 <?= Html::submitButton('Entrar', ['class' => 'btn btn-dark btn-lg']) ?>
             </div>
-            <p class="text-secondary small mt-4 mb-0">Solo los administradores pueden añadir, editar y borrar datos. Para consultar no hace falta entrar.</p>
+            <ul class="tipos-acceso">
+                <li><b>Director de equipo:</b> tu nombre tal como sale en el equipo (por ejemplo, «Miguel Echevarria»). Entras con tu equipo ya elegido.</li>
+                <li><b>Administrador:</b> tu usuario del grupo. Es el único que puede añadir, editar y borrar datos.</li>
+            </ul>
+            <p class="text-secondary small mb-0">Para consultar no hace falta entrar.</p>
         <?php ActiveForm::end(); ?>
     </section>
 </div>

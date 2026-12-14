@@ -16,6 +16,9 @@ $this->title = 'Equipos';
 
 /** Ruta a la ficha pública del ciclista. */
 $rutaCiclista = fn(array $fila) => ['/ciclista/view', 'id' => $fila['dorsal']];
+
+/** Director que ha iniciado sesión (null si no es un director). */
+$director = Yii::$app->user->identity?->esDirector() ? Yii::$app->user->identity : null;
 ?>
 <div class="equipo-panel">
 
@@ -32,7 +35,14 @@ $rutaCiclista = fn(array $fila) => ['/ciclista/view', 'id' => $fila['dorsal']];
     <?php else: ?>
 
     <div class="equipo-elegido">
-        <h2 class="nombre"><?= Html::encode($equipo) ?></h2>
+        <div>
+            <h2 class="nombre"><?= Html::encode($equipo) ?></h2>
+            <?php if ($director !== null && $director->equipo === $equipo): ?>
+                <span class="chapa chapa-acento mt-2">TU EQUIPO · DIRECTOR <?= Html::encode(mb_strtoupper($director->nombre)) ?></span>
+            <?php elseif ($director !== null): ?>
+                <?= Html::a('← Volver a mi equipo (' . Html::encode($director->equipo) . ')', ['equipo/seleccionar', 'nombre' => $director->equipo], ['class' => 'chapa mt-2 text-decoration-none']) ?>
+            <?php endif; ?>
+        </div>
         <?= Html::a('Comparar con otro equipo →', ['comparador/index', 'ComparadorForm[equipoA]' => $equipo], ['class' => 'btn btn-outline-secondary btn-sm']) ?>
     </div>
 

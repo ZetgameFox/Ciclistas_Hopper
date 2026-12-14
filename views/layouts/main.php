@@ -49,8 +49,11 @@ $menu = [
     ]],
 ];
 
-// Menú de gestión: solo si un administrador ha iniciado sesión
-if (!Yii::$app->user->isGuest) {
+// Quién ha entrado (null si nadie)
+$usuario = Yii::$app->user->identity;
+
+// Menú de gestión: solo si ha entrado un ADMINISTRADOR (los directores no lo ven)
+if ($usuario !== null && $usuario->esAdmin()) {
     $menu[] = ['label' => 'Gestión', 'items' => [
         ['label' => 'Portada de gestión', 'url' => ['/admin/default/index']],
         '<hr class="dropdown-divider">',
@@ -89,13 +92,15 @@ if (!Yii::$app->user->isGuest) {
         'items' => $menu,
     ]);
 
-    // Acceso o salida del administrador
-    echo '<div class="acciones d-flex">';
-    if (Yii::$app->user->isGuest) {
-        echo Html::a('Acceso admin', ['/site/login'], ['class' => 'btn btn-outline-secondary btn-sm']);
+    // Acceder, o quién ha entrado y botón de salir
+    echo '<div class="acciones d-flex align-items-center gap-3">';
+    if ($usuario === null) {
+        echo Html::a('Acceder', ['/site/login'], ['class' => 'btn btn-outline-secondary btn-sm']);
     } else {
+        echo '<span class="quien"><small>' . ($usuario->esAdmin() ? 'Admin' : 'Director · ' . Html::encode($usuario->equipo)) . '</small>'
+            . Html::encode($usuario->nombre) . '</span>';
         echo Html::beginForm(['/site/logout'], 'post')
-            . Html::submitButton('Salir (' . Html::encode(Yii::$app->user->identity->usuario) . ')', ['class' => 'btn btn-outline-secondary btn-sm'])
+            . Html::submitButton('Salir', ['class' => 'btn btn-outline-secondary btn-sm'])
             . Html::endForm();
     }
     echo '</div>';

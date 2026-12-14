@@ -16,6 +16,13 @@ return [
         'Esteban' => ['id' => 5, 'hash' => '$2y$10$q8KCF.dqSger9t/fOIkmx.TAFPUpd4V.QIAhj2XrF1qGTHSAh7/6a'],
     ],
 
+    // Directores de equipo: entran con su nombre tal cual está en la tabla equipo
+    // (campo director). La tabla no tiene campo de contraseña y el enunciado no deja
+    // añadirlo, así que comparten esta. Contraseña: Director2026
+    'directores' => [
+        'hash' => '$2y$10$I.kBRkrCYv8giKa8JUSHUurlt1Rynr4FK9DD2FW3zX7IKs9bnpk2O',
+    ],
+
     // Equipos que no se ofrecen en el selector ni cuentan en estadísticas
     'equiposExcluidos' => ['PDM'],
     // Ciclistas de prueba que no cuentan en ninguna estadística

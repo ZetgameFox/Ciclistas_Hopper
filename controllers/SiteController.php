@@ -122,6 +122,15 @@ class SiteController extends Controller
 
         $model = new LoginForm();
         if ($model->load(Yii::$app->request->post()) && $model->login()) {
+            $usuario = Yii::$app->user->identity;
+
+            // Director: se le pone su equipo en la sesión y va directo a su panel
+            if ($usuario->esDirector()) {
+                Yii::$app->session->set('equipo', $usuario->equipo);
+                Yii::$app->session->setFlash('success', 'Hola, ' . $usuario->nombre . '. Este es tu equipo.');
+                return $this->redirect(['equipo/panel']);
+            }
+
             Yii::$app->session->setFlash('success', 'Has entrado como administrador.');
             return $this->goBack();
         }
@@ -134,7 +143,7 @@ class SiteController extends Controller
     public function actionLogout()
     {
         Yii::$app->user->logout(false); // false: conserva el equipo elegido en la sesión
-        Yii::$app->session->setFlash('info', 'Has salido de la zona de gestión.');
+        Yii::$app->session->setFlash('info', 'Has cerrado la sesión.');
         return $this->goHome();
     }
 }

@@ -8,7 +8,8 @@ use yii\filters\AccessControl;
  * Módulo de gestión (CRUD). Rutas: /admin/<controlador>/<acción>
  *
  * El AccessControl de aquí protege TODOS los controladores del módulo:
- * solo entra el administrador identificado ('@'). A un invitado lo manda al login.
+ * solo entra un usuario identificado ('@') que además sea ADMINISTRADOR.
+ * A un invitado lo manda al login; a un director le da error 403 (prohibido).
  *
  * Para añadir un CRUD: crear el controlador en modules/admin/controllers/
  * (namespace app\modules\admin\controllers) y sus vistas en modules/admin/views/<controlador>/.
@@ -26,7 +27,11 @@ class Module extends \yii\base\Module
             'access' => [
                 'class' => AccessControl::class,
                 'rules' => [
-                    ['allow' => true, 'roles' => ['@']],
+                    [
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => fn() => \Yii::$app->user->identity->esAdmin(),
+                    ],
                 ],
             ],
         ];

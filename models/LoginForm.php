@@ -6,14 +6,15 @@ use Yii;
 use yii\base\Model;
 
 /**
- *Formulario de acceso del administrador.
+ * Formulario de acceso. Sirve para los dos tipos de usuario
+ * (administradores y directores de equipo): ver models/Usuario.php.
  */
 class LoginForm extends Model
 {
     public $usuario;
     public $password;
 
-    private $_administrador = false;
+    private $_usuario = false;
 
     public function rules()
     {
@@ -36,8 +37,8 @@ class LoginForm extends Model
     public function validarPassword($attribute)
     {
         if (!$this->hasErrors()) {
-            $admin = $this->getAdministrador();
-            if (!$admin || !$admin->validatePassword($this->password)) {
+            $usuario = $this->getUsuario();
+            if (!$usuario || !$usuario->validatePassword($this->password)) {
                 $this->addError($attribute, 'Usuario o contraseña incorrectos.');
             }
         }
@@ -47,16 +48,17 @@ class LoginForm extends Model
     public function login()
     {
         if ($this->validate()) {
-            return Yii::$app->user->login($this->getAdministrador());
+            return Yii::$app->user->login($this->getUsuario());
         }
         return false;
     }
 
-    public function getAdministrador()
+    /** Administrador o director con ese nombre, o null si no existe. */
+    public function getUsuario()
     {
-        if ($this->_administrador === false) {
-            $this->_administrador = Administrador::findByUsername($this->usuario);
+        if ($this->_usuario === false) {
+            $this->_usuario = Usuario::findByUsername($this->usuario);
         }
-        return $this->_administrador;
+        return $this->_usuario;
     }
 }

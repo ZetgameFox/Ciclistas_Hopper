@@ -19,9 +19,8 @@ use yii\web\NotFoundHttpException;
  *
  * El borrado es lo delicado: ciclista depende de equipo con ON DELETE CASCADE,
  * y etapa, puerto y lleva dependen a su vez de ciclista, tambien en cascada.
- * Borrar un equipo puede por tanto hacer desaparecer de la carrera etapas y
- * puertos ganados. Por eso no se borra desde un aviso del navegador: se pasa
- * por una pantalla que cuenta antes lo que se va a perder.
+ * La confirmacion muestra el efecto y se impide borrar un equipo si alguno de
+ * sus ciclistas tiene resultados asociados.
  */
 class EquipoController extends Controller
 {
@@ -89,27 +88,72 @@ class EquipoController extends Controller
     public function actionConfirmarBorrado($id)
     {
         $model = $this->findModel($id);
+        $cascada = $this->efectoDelBorrado($id);
 
         return $this->render('confirmar-borrado', [
-            'model'   => $model,
-            'cascada' => $this->efectoDelBorrado($id),
+            'model' => $model,
+            'cascada' => $cascada,
+            'bloqueado' => $this->tieneResultados($cascada),
         ]);
     }
 
     public function actionDelete($id)
     {
         $model = $this->findModel($id);
-        $cascada = $this->efectoDelBorrado($id);
         $nombre = $model->nomequipo;
+        $transaccion = Yii::$app->db->beginTransaction();
 
-        $model->delete();
+        try {
+            // Las referencias nuevas al equipo o a sus ciclistas deben esperar
+            // hasta que termine la comprobacion y el borrado.
+            $bloqueado = Yii::$app->db->createCommand(
+                'SELECT nomequipo FROM equipo WHERE nomequipo = :equipo FOR UPDATE',
+                [':equipo' => $nombre]
+            )->queryScalar();
+            if ($bloqueado === false) {
+                throw new NotFoundHttpException('Ese equipo ya no existe.');
+            }
+            Yii::$app->db->createCommand(
+                'SELECT dorsal FROM ciclista WHERE nomequipo = :equipo FOR UPDATE',
+                [':equipo' => $nombre]
+            )->queryColumn();
+
+            $cascada = $this->efectoDelBorrado($nombre);
+            if ($this->tieneResultados($cascada)) {
+                $transaccion->rollBack();
+                Yii::$app->session->setFlash(
+                    'error',
+                    'No se puede borrar el equipo "' . $nombre . '": sus ciclistas tienen '
+                    . $cascada['etapas'] . ' etapas, ' . $cascada['puertos'] . ' puertos y '
+                    . $cascada['maillots'] . ' asignaciones de maillot. Traslada a los ciclistas '
+                    . 'a otro equipo para conservar esos resultados.'
+                );
+                return $this->redirect(['confirmar-borrado', 'id' => $nombre]);
+            }
+
+            if ($model->delete() !== 1) {
+                throw new \RuntimeException('No se pudo borrar el equipo.');
+            }
+
+            $transaccion->commit();
+        } catch (\Throwable $e) {
+            if ($transaccion->getIsActive()) {
+                $transaccion->rollBack();
+            }
+            throw $e;
+        }
 
         Yii::$app->session->setFlash('success', $cascada['ciclistas'] > 0
             ? 'Equipo "' . $nombre . '" borrado, junto con sus '
-              . $cascada['ciclistas'] . ' ciclistas y todo lo que habian ganado.'
-            : 'Equipo "' . $nombre . '" borrado. No tenia ciclistas.');
+              . $cascada['ciclistas'] . ' ciclistas sin resultados asociados.'
+            : 'Equipo "' . $nombre . '" borrado. No tenía ciclistas.');
 
         return $this->redirect(['index']);
+    }
+
+    private function tieneResultados(array $cascada): bool
+    {
+        return $cascada['etapas'] + $cascada['puertos'] + $cascada['maillots'] > 0;
     }
 
     /**
